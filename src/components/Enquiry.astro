@@ -1,5 +1,5 @@
 ---
-// src/components/Enquiry.astro: three-step email enquiry. Opens the visitor's own email app; sends to the Apps Script set in src/config.js.
+// src/components/Enquiry.astro: three-step enquiry. Posts to the Apps Script in src/config.js, else opens email or WhatsApp.
 const services = ['Website or app', 'Logo and brand', 'Shop front or interior', 'Tender and compliance', 'AI and automation', 'Something else'];
 ---
 <dialog id="enquiry" aria-labelledby="eq-title">
@@ -10,13 +10,13 @@ const services = ['Website or app', 'Logo and brand', 'Shop front or interior', 
     <fieldset><legend>What do you need?</legend>{services.map((s) => <label class="chip"><input type="radio" name="service" value={s} required/>{s}</label>)}</fieldset>
     <fieldset><label>Tell me about it<textarea name="about" rows="4" required placeholder="What it is, who it is for, what done looks like"></textarea></label>
       <label>When do you need it?<select name="when"><option>Flexible</option><option>Within 2 weeks</option><option>Within a month</option><option>In 1 to 3 months</option></select></label></fieldset>
-    <fieldset><label>Your name<input name="who" autocomplete="name" required/></label><label>Email<input name="email" type="email" autocomplete="email" required/></label><input name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true"/><label>Company (optional)<input name="company" autocomplete="organization"/></label><label>Phone (optional)<input name="phone" type="tel" autocomplete="tel"/></label><label><input type="checkbox" required/> Email me about this enquiry and keep these details for it.</label></fieldset>
+    <fieldset><label>Your name<input name="who" autocomplete="name" required/></label><label>Email<input name="email" type="email" autocomplete="email" required/></label><input name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true"/><label>Company (optional)<input name="company" autocomplete="organization"/></label><label>Phone (optional)<input name="phone" type="tel" autocomplete="tel"/></label><label><input type="checkbox" required/> Contact me about this enquiry and keep these details for it.</label></fieldset>
     <div class="nav"><button type="button" class="back">Back</button><button type="submit" class="btn">Continue</button></div>
     <button type="button" class="copy">Copy message instead</button>
   </form>
 </dialog>
 <script>
-import { FORM_URL } from '../config.js';
+import { FORM_URL, CONTACT } from '../config.js';
 const d = document.querySelector<HTMLDialogElement>('#enquiry')!, f = d.querySelector('form')!;
 const sets = [...f.querySelectorAll('fieldset')], $ = <T extends HTMLElement = HTMLElement>(s: string) => d.querySelector<T>(s)!;
 const titles = ['Let’s start your next project', 'Good choice. Now the idea', 'Last step'];
@@ -27,7 +27,7 @@ const show = () => {
   $('h2').textContent = titles[step]; $('.note').textContent = `Step ${step + 1} of 3`;
   $('.done').style.strokeDashoffset = String(1 - step / 2);
   $('.back').hidden = step === 0; $('.copy').hidden = step < 2;
-  $('[type=submit]').textContent = step < 2 ? 'Continue' : 'Send enquiry';
+  $('[type=submit]').textContent = step < 2 ? 'Continue' : FORM_URL ? 'Send enquiry' : CONTACT.email ? 'Open my email app' : 'Send on WhatsApp';
 };
 const message = () => {
   const v = new FormData(f);
@@ -36,7 +36,10 @@ const message = () => {
 const valid = () => [...sets[step].querySelectorAll<HTMLInputElement>('input:not(.trap),textarea')].every((el) => el.reportValidity());
 document.addEventListener('click', (e) => {
   const t = (e.target as HTMLElement).closest<HTMLElement>('[data-enquire]'); if (!t) return;
-  e.preventDefault(); project = t.dataset.enquire || ''; step = 0; show(); d.showModal();
+  e.preventDefault(); project = t.dataset.enquire || ''; step = 0;
+  const choice = [...f.querySelectorAll<HTMLInputElement>('[name=service]')].find((r) => r.value === t.dataset.service);
+  if (choice) choice.checked = true;
+  show(); d.showModal();
 });
 $('.x').onclick = () => d.close();
 $('.back').onclick = () => { step--; show(); };
@@ -44,7 +47,14 @@ f.onsubmit = async (e) => {
   e.preventDefault(); if (!valid()) return;
   if (step < 2) { step++; show(); return; }
   const send = $<HTMLButtonElement>('[type=submit]'), note = $('.note');
-  if (!FORM_URL) { note.textContent = 'The form is not connected yet. Please copy the message and email it, or use WhatsApp.'; return; }
+  if (!FORM_URL) {
+    const text = encodeURIComponent(message());
+    if (CONTACT.email) {
+      const subject = encodeURIComponent(`New enquiry: ${new FormData(f).get('service')}`);
+      location.href = `mailto:${CONTACT.email}?subject=${subject}&body=${text}`;
+    } else window.open(`${CONTACT.whatsapp}?text=${text}`, '_blank', 'noopener');
+    note.textContent = 'Press send in the app that opened. If nothing opened, copy the message below.'; return;
+  }
   send.disabled = true; send.classList.add('loading'); note.textContent = 'Sending...';
   try {
     const r = await fetch(FORM_URL, { method: 'POST', body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), project }) });
@@ -56,9 +66,9 @@ f.onsubmit = async (e) => {
 };
 $('.copy').onclick = async () => {
   if (!valid()) return;
-  const text = `To: petrographics.adm@gmail.com\n\n${message()}`;
-  try { await navigator.clipboard.writeText(text); $('.note').textContent = 'Copied. Paste it into any email.'; }
-  catch { $('.note').textContent = 'Please email petrographics.adm@gmail.com'; }
+  const text = CONTACT.email ? `To: ${CONTACT.email}\n\n${message()}` : message();
+  try { await navigator.clipboard.writeText(text); $('.note').textContent = 'Copied. Paste it into an email or WhatsApp.'; }
+  catch { $('.note').textContent = 'Copy did not work. Please use WhatsApp.'; }
 };
 </script>
 <style is:global>

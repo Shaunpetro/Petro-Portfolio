@@ -10,17 +10,18 @@ function setup() {
   ScriptApp.newTrigger('followUp').timeBased().everyHours(1).create();
 }
 const sheet = () => SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET')).getSheets()[0];
-const clean = (v, n) => String(v || '').slice(0, n).replace(/^[=+\-@]/, "'$&");
+const clean = (v, n) => String(v || '').slice(0, n).replace(/^[=+\-@\t\r]/, "'$&");
 const reply = (o) => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 
 function doPost(e) {
-  const d = JSON.parse(e.postData.contents);
+  let d;
+  try { d = JSON.parse(e.postData.contents) || {}; } catch (err) { return reply({ ok: false }); }
   const email = String(d.email || '').trim().toLowerCase();
   if (d.website || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}$/.test(email) || !SERVICES.includes(d.service)) return reply({ ok: false });
   const cache = CacheService.getScriptCache(), count = Number(cache.get('count') || 0);
   if (count >= 30 || cache.get(email)) return reply({ ok: false });   // abuse limit
   cache.put('count', String(count + 1), 21600); cache.put(email, '1', 3600);
-  sheet().appendRow([new Date(), 'New', clean(d.who, 80), email, d.service, clean(d.when, 40), clean(d.about, 2000), clean(d.company, 80), clean(d.phone, 30), clean(d.project, 80), '']);
+  sheet().appendRow([new Date(), 'New', clean(d.who, 80), clean(email, 120), d.service, clean(d.when, 40), clean(d.about, 2000), clean(d.company, 80), clean(d.phone, 30), clean(d.project, 80), '']);
   MailApp.sendEmail({ to: OWNER, replyTo: email, subject: 'New enquiry: ' + d.service,
     body: [d.who, email, d.phone, d.company, d.when, d.project, '', d.about].join('\n') });
   send(email, 'I have your enquiry', 'Thank you. Your next project is in my inbox.',

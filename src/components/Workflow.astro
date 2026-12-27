@@ -1,0 +1,122 @@
+---
+// src/components/Workflow.astro: five-step automation sequence. Each step is a geometry drawn on a canvas, ending with a WhatsApp action.
+import { CONTACT } from '../config.js';
+const steps = [
+  ['Observe', 'Collect what happens now. Example: a car wash lists when bookings arrive and when the bays stand empty.', 'Scatter: points at random positions, read by a scan line'],
+  ['Map', 'Find how the pieces connect: enquiry, reply, booking, reminder.', 'Spiral: angle = n x 137.5 degrees, radius = c x root n'],
+  ['Design', 'Fix the structure: one offer, one message template, one booking sheet.', 'Lattice: equal spacing, 60 degrees between links'],
+  ['Automate', 'Let the repeat work run: collect, reply and remind, with a person in control.', 'Orbits: three loops, 120 degrees apart'],
+  ['Check', 'Compare bookings after four weeks, then keep, change or stop.', 'Rings: equal steps of radius around one result'],
+];
+const ask = `${CONTACT.whatsapp}?text=${encodeURIComponent('Hello Petro, I want to get an automation done. The repeat work is: ')}`;
+---
+<div class="wf">
+  <ol class="wf-rail">{steps.map(([name], i) => <li><button type="button" data-step={i}><small>{i + 1}</small>{name}</button></li>)}</ol>
+  <div class="wf-stage">
+    <canvas aria-hidden="true"></canvas>
+    <div class="wf-text" aria-live="polite">{steps.map(([name, text, law], i) => <div hidden={i > 0}><h3>{name}</h3><p>{text}</p><p class="wf-law">{law}</p></div>)}
+      <p class="wf-count"></p></div>
+  </div>
+  <div class="wf-end"><button type="button" class="wf-play">Pause</button><a class="btn" href={ask}>Get your automation done on WhatsApp</a></div>
+</div>
+<script>
+const box = document.querySelector<HTMLElement>('.wf')!, cv = box.querySelector('canvas')!, g = cv.getContext('2d')!;
+const tabs = [...box.querySelectorAll<HTMLButtonElement>('[data-step]')], panels = [...box.querySelectorAll<HTMLElement>('.wf-text>div')];
+const play = box.querySelector<HTMLButtonElement>('.wf-play')!, cta = box.querySelector<HTMLElement>('.btn')!, count = box.querySelector<HTMLElement>('.wf-count')!;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N = 144, TAU = Math.PI * 2, HOLD = 3600;
+type P = [number, number];
+const rand = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+
+// one position per point for each step, in a square from -1 to 1
+const shapes: ((i: number, t: number) => P)[] = [
+  (i, t) => [(rand(i) * 2 - 1) * .95 + Math.sin(t + i) * .02, (rand(i + 500) * 2 - 1) * .95 + Math.cos(t * 1.3 + i) * .02],
+  (i, t) => { const a = i * 2.39996 + t * .08, r = .95 * Math.sqrt((i + .5) / N); return [Math.cos(a) * r, Math.sin(a) * r]; },
+  (i) => { const c = i % 12, r = Math.floor(i / 12); return [(c + (r % 2) / 2 - 5.75) * .158, (r - 5.5) * .137]; },
+  (i, t) => { const k = i % 3, a = (i / N) * TAU * 3 + t * .7, turn = k * TAU / 3, x = Math.cos(a) * .95, y = Math.sin(a) * .36;
+    return [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn)]; },
+  (i, t) => {
+    if (i < 36) { const u = i / 35, a = u < .35 ? u / .35 : (u - .35) / .65;
+      return u < .35 ? [-.28 + a * .2, .02 + a * .2] : [-.08 + a * .38, .22 - a * .46]; }
+    const ring = (i - 36) % 3, n = Math.floor((i - 36) / 3), a = (n / 36) * TAU + t * .15 * (ring % 2 ? -1 : 1), r = .52 + ring * .21;
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  },
+];
+// which points are joined at each step
+const pairs = (test: (a: number, b: number) => boolean) => { const out: P[] = []; for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) if (test(a, b)) out.push([a, b]); return out; };
+const near = (s: number, d: number) => pairs((a, b) => { const p = shapes[s](a, 0), q = shapes[s](b, 0); return Math.hypot(p[0] - q[0], p[1] - q[1]) < d; });
+const links: P[][] = [
+  [],
+  pairs((a, b) => b - a === 13 || b - a === 21),
+  near(2, .17),
+  pairs((a, b) => b - a === 3),
+  pairs((a, b) => (b < 36 && b - a === 1) || (a >= 36 && b - a === 3)),
+];
+
+let step = 0, since = 0, last = 0, clock = 0, playing = !still, seen = false, size = 0;
+const pos: P[] = Array.from({ length: N }, (_, i) => shapes[0](i, 0));
+let from: P[] = pos.map((p) => [...p]);
+
+function show(n: number) {
+  step = n; since = 0; from = pos.map((p) => [...p]);
+  tabs.forEach((b, i) => b.setAttribute('aria-current', i === n ? 'step' : 'false'));
+  panels.forEach((p, i) => (p.hidden = i !== n));
+  count.textContent = `${N} points, ${links[n].length} links`;
+  cta.classList.toggle('ready', n === shapes.length - 1 || still);
+  label(); if (!playing) draw(1);
+}
+const label = () => { play.textContent = step === shapes.length - 1 ? 'Replay' : playing ? 'Pause' : 'Play'; play.hidden = still; };
+
+function draw(progress: number) {
+  const s = getComputedStyle(box), ink = s.getPropertyValue('--accent').trim(), live = s.getPropertyValue('--live').trim();
+  const c = size / 2, R = size * .46, k = 1 - Math.pow(1 - progress, 3);
+  const X = (p: P) => c + p[0] * R, Y = (p: P) => c + p[1] * R;
+  for (let i = 0; i < N; i++) { const to = shapes[step](i, clock); pos[i] = [from[i][0] + (to[0] - from[i][0]) * k, from[i][1] + (to[1] - from[i][1]) * k]; }
+  g.clearRect(0, 0, size, size);
+  g.lineWidth = 1; g.strokeStyle = ink; g.globalAlpha = .45; g.beginPath();
+  const drawn = Math.floor(links[step].length * Math.min(1, since / 1800 || (playing ? 0 : 1)));
+  for (let i = 0; i < drawn; i++) { const [a, b] = links[step][i]; g.moveTo(X(pos[a]), Y(pos[a])); g.lineTo(X(pos[b]), Y(pos[b])); }
+  g.stroke();
+  const scan = ((clock * .45) % 1) * 2 - 1;
+  if (step === 0 && !still) { g.globalAlpha = .9; g.strokeStyle = live; g.beginPath(); g.moveTo(X([scan, -1]), Y([scan, -1])); g.lineTo(X([scan, 1]), Y([scan, 1])); g.stroke(); }
+  for (let i = 0; i < N; i++) {
+    const hot = step === 0 ? Math.abs(pos[i][0] - scan) < .08 : step === 3 ? (i + Math.floor(clock * 18)) % 24 < 3 : step === 4 ? i < 36 : i % 13 === 0;
+    g.globalAlpha = 1; g.fillStyle = hot ? live : ink; g.beginPath(); g.arc(X(pos[i]), Y(pos[i]), size * (hot ? .011 : .006), 0, TAU); g.fill();
+  }
+  if (step === 4 && !still) { const w = (clock * .5) % 1; g.strokeStyle = live; g.globalAlpha = 1 - w; g.beginPath(); g.arc(c, c, w * R, 0, TAU); g.stroke(); }
+}
+
+function frame(ms: number) {
+  const dt = Math.min(50, ms - (last || ms)); last = ms;
+  // the last step settles after a few seconds so nothing moves forever
+  if (playing && seen && !(step === shapes.length - 1 && since > 8000)) {
+    since += dt; clock += dt / 1000; draw(Math.min(1, since / 1100));
+    if (since > HOLD && step < shapes.length - 1) show(step + 1);
+  }
+  requestAnimationFrame(frame);
+}
+const fit = () => { const d = Math.min(devicePixelRatio, 2); size = cv.clientWidth; cv.width = cv.height = size * d; g.setTransform(d, 0, 0, d, 0, 0); draw(1); };
+tabs.forEach((b, i) => (b.onclick = () => { playing = false; show(i); }));
+play.onclick = () => {
+  if (step === shapes.length - 1) { playing = true; show(0); } else { playing = !playing; label(); }
+};
+new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: .3 }).observe(box);
+new ResizeObserver(fit).observe(cv);
+new MutationObserver(() => draw(1)).observe(document.documentElement, { attributes: true });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw(1));
+show(0);
+if (!still) requestAnimationFrame(frame);
+</script>
+<style is:global>
+.wf{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--surface);border-radius:18px;padding:clamp(1rem,3vw,2rem)}
+.wf-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;list-style:none;margin:0 0 1rem;padding:0}
+.wf-rail button{width:100%;margin:0;padding:.4rem .2rem;flex-direction:column;gap:0;border-radius:10px}
+.wf-rail small{color:var(--muted);font-weight:400}.wf-rail [aria-current=step]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.wf-stage{display:grid;gap:1.5rem;align-items:center}
+.wf-stage canvas{width:100%;max-width:26rem;aspect-ratio:1;margin:auto}
+.wf-text{min-height:13rem}.wf-law{color:var(--muted);font-size:.95rem;border-left:3px solid var(--live);padding-left:.75rem}.wf-count{color:var(--muted);font-size:.9rem}
+.wf-end{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-top:1rem}.wf-end>*{margin:0}
+.wf-end .btn{visibility:hidden;margin-left:auto}.wf-end .btn.ready{visibility:visible}.wf [hidden]{display:none}
+@media (min-width:50em){.wf-stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:30em){.wf-rail{font-size:.75rem}.wf-rail button{font-size:.75rem}}
+</style>

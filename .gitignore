@@ -1,7 +1,10 @@
+# .gitignore: build output, local settings and private notes never enter the repo
 node_modules/
 dist/
 .wrangler/
 .dev.vars
 .env
 .astro/
-docs/
+# Holds client names that are not yet cleared for publishing (rule 37)
+docs/CONTENT.md
+docs/private/

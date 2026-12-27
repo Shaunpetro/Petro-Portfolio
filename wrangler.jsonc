@@ -1,1 +1,2 @@
-{"name":"petro-portfolio","compatibility_date":"2026-12-01","assets":{"directory":"./dist"}}
+// wrangler.jsonc: Cloudflare static hosting
+{"name":"petro","compatibility_date":"2026-12-01","assets":{"directory":"./dist","not_found_handling":"404-page"}}

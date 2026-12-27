@@ -98,4 +98,4 @@ def label(x1,y1,x2,y2,tx,ty,text,anchor='start'):
 label(744,273,852,195,860,199,'Signage'); label(285,405,210,448,204,454,'Print and posters','end')
 label(308,593,232,634,225,643,'Tender files','end'); label(862,494,950,446,958,449,'Interior')
 label(702,611,803,713,810,720,'Software and desk')
-open('src/assets/reception.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-536 -345 950 740" font-family="sans-serif" font-size="17" fill="var(--bg,#fff)" stroke="var(--accent,#6e1e33)" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="Line drawing of a reception with posters, raised PPM sign, desk with computer, sofa, plant and tender files">' + ''.join(o) + '</svg>')
+open('src/assets/reception.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-560 -345 1020 740" font-family="sans-serif" font-size="17" fill="var(--bg,#fff)" stroke="var(--accent,#6e1e33)" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="Line drawing of a reception with posters, raised PPM sign, desk with computer, sofa, plant and tender files">' + ''.join(o) + '</svg>')

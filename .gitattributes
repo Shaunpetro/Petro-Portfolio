@@ -1,0 +1,4 @@
+# .gitattributes: keep LF line endings on every PC
+* text=auto eol=lf
+*.png binary
+*.webp binary
