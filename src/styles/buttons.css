@@ -1,0 +1,16 @@
+/* src/styles/buttons.css: one look for every button. Plasma edge on hover, scanline on click and loading. */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+button,.btn,.ghost{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:2.9rem;padding:.6rem 1.4rem;margin:0 .6rem .6rem 0;font:600 1rem/1.2 'Hanken Grotesk',system-ui,sans-serif;color:var(--text);text-decoration:none;cursor:pointer;border-radius:14px;border:1px solid color-mix(in srgb,var(--text) 30%,transparent);background-color:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(10px);transition:box-shadow .3s,translate .2s}
+.btn{background-color:var(--text);color:var(--bg);border-color:var(--text)}
+:is(button,.btn,.ghost)::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--a),var(--live),var(--accent),transparent 35%,var(--live) 55%,var(--accent),transparent 85%,var(--live));mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;pointer-events:none;transition:opacity .25s}
+:is(button,.btn,.ghost):is(:hover,:focus-visible)::before{opacity:1;animation:plasma 1.6s linear infinite}
+:is(button,.btn,.ghost):is(:hover,:focus-visible){box-shadow:0 0 22px color-mix(in srgb,var(--live) 55%,transparent);translate:0 -2px}
+:is(.btn,.ghost)::after{content:"↗";transition:rotate .2s}:is(.btn,.ghost):hover::after{rotate:45deg}
+.scan,.loading{background-image:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--live) 75%,transparent) 50%,transparent 65%);background-size:300% 100%;background-repeat:no-repeat;animation:sweep .7s linear}
+.loading{animation-iteration-count:infinite;animation-duration:1s;cursor:progress}
+@keyframes plasma{to{--a:360deg}}@keyframes sweep{from{background-position:100% 0}to{background-position:0 0}}
+button.icon{width:2.9rem;padding:0;border-radius:50%;margin:0}
+.icon svg{width:1.4rem;height:1.4rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#theme g{transform-origin:12px 12px;transition:opacity .3s,rotate .5s,scale .5s}
+.sun{opacity:var(--sun);scale:var(--sun);rotate:calc(var(--moon) * 120deg)}.moon{opacity:var(--moon);scale:var(--moon);rotate:calc(var(--sun) * -90deg)}
+@media (prefers-reduced-motion:reduce){button,.btn,.ghost,:is(button,.btn,.ghost)::before{animation:none!important}}

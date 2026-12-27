@@ -1,0 +1,170 @@
+---
+// src/pages/index.astro: one continuous line field that reshapes on scroll (placeholder work)
+import '@fontsource/hanken-grotesk/400.css';
+import '@fontsource/hanken-grotesk/600.css';
+import '../styles/buttons.css';
+import room from '../assets/reception.svg?raw';
+import Tabs from '../components/Tabs.astro';
+import Enquiry from '../components/Enquiry.astro';
+---
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petro P. Malamule</title><link rel="icon" type="image/png" href="/petro-icon.png">
+<script is:inline>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head><body>
+<canvas id="field" aria-hidden="true"></canvas><div id="bar"></div>
+<header><b class="brand"><img src="/petro-icon.png" alt=""/>Petro P. Malamule</b><button id="theme" class="icon" aria-label="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></g><g class="moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></g></svg></button></header>
+<main>
+<section class="scene hero">
+<div><h1>Petro P. Malamule</h1><p class="lead">I design the brand, build the software and understand the operation behind it.</p>
+<p class="roles"><span>Brand designer</span><span>Software developer</span><span>Operations and tenders</span></p>
+<p><a class="btn" href="#" data-enquire="">Start a project</a> <a class="ghost" href="#work">See my work</a> <a class="ghost" href="https://wa.me/27813877744">WhatsApp</a></p>
+<dl><div><dt>2015</dt><dd>Designing since</dd></div><div><dt>2017</dt><dd>Web design since</dd></div><div><dt>5+ yrs</dt><dd>Software deployment and support</dd></div></dl></div>
+</section>
+<section class="scene mid" id="work"><h2>Work that exists on screens and on walls.</h2><div class="room" set:html={room}/>
+<Tabs/>
+</section>
+<section class="services"><h2>What I do</h2><div class="bento"><article><h3>Brand and Spaces</h3><p>Logos, profiles, posters, printing, shop fronts and receptions.</p><button class="ghost" data-enquire="Brand and Spaces">Ask about this</button></article><article><h3>Web and Software</h3><p>Websites, WordPress, web and Android apps.</p><button class="ghost" data-enquire="Web and Software">Ask about this</button></article><article><h3>Tenders and Compliance</h3><p>Tender documents and compliance packs, ready to submit.</p><button class="ghost" data-enquire="Tenders and Compliance">Ask about this</button></article><article><h3>AI and Automation</h3><p>Agents and workflows that take repeat work off your desk.</p><button class="ghost" data-enquire="AI and Automation">Ask about this</button></article><article><h3>Training and Support</h3><p>Deployment, troubleshooting and teaching your team.</p><button class="ghost" data-enquire="Training and Support">Ask about this</button></article></div><p class="stack">Java · Python · Rust · APIs · WordPress · UI/UX · Adobe</p></section>
+<section class="scene"><h2>Agents that plan, make and check.</h2><p>Recorded example: “A car wash wants more weekday bookings.”</p>
+<ol id="steps"></ol><button id="run">Run the workflow</button></section>
+<section class="scene right" id="experience"><h2>Each role added a layer.</h2>
+<ul><li>Brand design since 2015</li><li>Web design since 2017</li><li>Software deployment, support and training</li><li>Operations, accounts and IT</li><li>Tendering, procurement and compliance</li><li>Certificate in Software Engineering, ALX Africa, 2023</li></ul></section>
+<section class="scene mid"><h2>Bring me the problem.</h2><p><button class="btn" data-enquire="">Email me</button> <a class="ghost" href="https://wa.me/27813877744">WhatsApp</a></p>
+<img class="sign" src="/petro-wordmark.png" alt="Petro P."/><p><a href="https://github.com/shaunpetro">GitHub</a> <a href="https://x.com/PetroMalamule">X</a></p></section>
+</main>
+<Enquiry/>
+<script>
+const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)], root = document.documentElement;
+const device = matchMedia('(prefers-color-scheme: dark)'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv = $('#field'), g = cv.getContext('2d'), scenes = all('.scene');
+const TAU = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k, clamp = (v) => Math.max(0, Math.min(1, v));
+let W, H, N, S = 0, mx = 0, my = 0, ink, live;
+
+// point on a regular polygon outline
+const poly = (u, sides, r, turn) => {
+  const s = u * sides, i = Math.floor(s), f = s - i, a = turn + i * TAU / sides, b = a + TAU / sides;
+  return [mix(Math.cos(a), Math.cos(b), f) * r, mix(Math.sin(a), Math.sin(b), f) * r];
+};
+const mono = (() => {
+  const c = [[0, 162], [0, 0], [30, 0]];
+  for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + i * Math.PI / 16; c.push([30 + 50 * Math.cos(a), 50 + 50 * Math.sin(a)]); }
+  c.push([0, 100]);
+  const len = c.slice(1).map((p, i) => Math.hypot(p[0] - c[i][0], p[1] - c[i][1])), total = len.reduce((a, b) => a + b);
+  return Array.from({ length: 97 }, (_, j) => {
+    let d = total * j / 96, i = 0; while (i < len.length - 1 && d > len[i]) d -= len[i++];
+    return [(mix(c[i][0], c[i + 1][0], d / len[i]) - 80) / 70, (mix(c[i][1], c[i + 1][1], d / len[i]) - 81) / 70];
+  });
+})();
+// each shape: strand v (0..1), position u (0..1), time t -> [x, y, z]
+const shapes = [
+  (v, u) => { const n = Math.round(v * N), [x, y] = mono[Math.round(u * 96)]; return [n % 2 ? -x : x, y, v - .5]; }, // PP monogram
+  (v, u, t) => { const z = (v + t * .03) % 1, [x, y] = poly(u, 4, 1.25, Math.PI / 4); return [x * 1.3, y * .8, z * 4 - 2]; }, // corridor
+  (v, u, t) => { const pinch = Math.abs(Math.sin(u * TAU)); return [u * 3 - 1.5, (v - .5) * 2 * pinch + Math.sin(u * 9 + t + v * 6) * .04, (v - .5) * pinch]; }, // three nodes
+  (v, u) => [u * 2.4 - 1.2, .9 - Math.floor(u * 6) / 6 * 1.6 - v * .25, v * 1.6 - .8],   // rising steps
+  (v, u, t) => { const r = .15 + v * 1.25, a = u * TAU; return [Math.cos(a) * r, Math.sin(a) * r, Math.sin(a * 3 + t + v * 8) * .15 * v]; } // converge
+];
+
+function colours() {
+  const s = getComputedStyle(root);
+  ink = s.getPropertyValue('--accent').trim(); live = s.getPropertyValue('--live').trim();
+}
+function size() {
+  const d = Math.min(devicePixelRatio, 2);
+  W = innerWidth; H = innerHeight; N = W < 800 ? 22 : 44;
+  cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); scroll();
+}
+function scroll() {
+  const mid = scrollY + H / 2;
+  const c = scenes.map((e) => e.offsetTop + e.offsetHeight / 2);
+  let i = 0; while (i < c.length - 2 && mid > c[i + 1]) i++;
+  S = i + clamp((mid - c[i]) / (c[i + 1] - c[i]));
+  $('#bar').style.scale = `${clamp(scrollY / (root.scrollHeight - H))} 1`;
+  all('.room').forEach((f) => f.style.setProperty('--p', still ? 1 : clamp((H - f.getBoundingClientRect().top) / (H * .6))));
+  if (still) draw(0);
+}
+function draw(ms) {
+  const t = still ? 0 : ms / 1000;
+  const s = still ? Math.round(S) : S, i = Math.min(Math.floor(s), shapes.length - 2), f = s - i, k = f * f * (3 - 2 * f);
+  const wide = W >= 800, side = [.72, .26, .72, .26, .5];
+  const cx = wide ? W * mix(side[i], side[i + 1], k) : W / 2, cy = H / 2, R = Math.min(W * (wide ? .2 : .36), H * .34);
+  const ry = Math.sin(t * .2) * .5 + .35 + mx * .5, rx = -.25 + my * .3;
+  const cyw = Math.cos(ry), syw = Math.sin(ry), cp = Math.cos(rx), sp = Math.sin(rx);
+  g.clearRect(0, 0, W, H); g.lineWidth = 1;
+  for (let n = 0; n < N; n++) {
+    const v = n / N;
+    g.beginPath();
+    for (let j = 0; j <= 96; j++) {
+      const u = j / 96, a = shapes[i](v, u, t), b = shapes[i + 1](v, u, t);
+      const x = mix(a[0], b[0], k), y = mix(a[1], b[1], k), z = mix(a[2], b[2], k);
+      const x1 = x * cyw + z * syw, z1 = z * cyw - x * syw, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+      const q = 4 / (4 + z2);
+      g[j ? 'lineTo' : 'moveTo'](cx + x1 * q * R, cy + y1 * q * R);
+    }
+    g.setLineDash([]); g.strokeStyle = ink; g.globalAlpha = (wide ? .34 : .16) + .2 * Math.sin(v * Math.PI); g.stroke();
+    if (n % 4 === 0 && !still) { // light travelling along the line
+      g.setLineDash([26, 420]); g.lineDashOffset = -(t * 110 + n * 53); g.strokeStyle = live; g.globalAlpha = wide ? 1 : .55; g.lineWidth = 2; g.stroke(); g.lineWidth = 1;
+    }
+  }
+}
+const loop = (ms) => { draw(ms); requestAnimationFrame(loop); };
+colours(); addEventListener('scroll', scroll, { passive: true }); addEventListener('resize', size); size();
+if (!still) requestAnimationFrame(loop);
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !still) { mx = e.clientX / W - .5; my = e.clientY / H - .5; } });
+const repaint = () => { colours(); if (still) draw(0); };
+new MutationObserver(repaint).observe(root, { attributes: true }); device.addEventListener('change', repaint);
+
+document.addEventListener('click', (e) => { const b = e.target.closest('button:not([type=submit]),.btn,.ghost'); if (!b) return; b.classList.add('scan'); setTimeout(() => b.classList.remove('scan'), 700); });
+$('#theme').onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : device.matches;
+  const next = dark ? 'light' : 'dark', same = (next === 'dark') === device.matches;
+  if (same) delete root.dataset.theme; else root.dataset.theme = next;
+  try { same ? localStorage.removeItem('theme') : localStorage.setItem('theme', next); } catch {}
+};
+const steps = [['Plan', 'Target quiet weekdays with a booking offer on WhatsApp.'], ['Design', 'One poster, one message template, a simple booking sheet.'], ['Check', 'Get consent before messaging. Compare bookings after four weeks.']];
+$('#run').onclick = async () => {
+  $('#run').disabled = true; $('#steps').innerHTML = '';
+  for (const [name, text] of steps) {
+    const li = document.createElement('li'); li.className = 'skeleton'; $('#steps').append(li);
+    await new Promise((r) => setTimeout(r, still ? 0 : 800));
+    li.className = ''; li.textContent = `${name}: ${text}`;
+  }
+  $('#run').disabled = false; scroll();
+};
+</script>
+<style is:global>
+:root{--bg:#fff;--surface:#e7e8ea;--text:#101a2e;--muted:#4f586b;--accent:#6e1e33;--live:#2747d6;--sun:1;--moon:0;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1322;--surface:#172136;--text:#eef0f3;--muted:#a9b1c2;--accent:#e08a9b;--live:#7c9bff;--sun:0;--moon:1;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1322;--surface:#172136;--text:#eef0f3;--muted:#a9b1c2;--accent:#e08a9b;--live:#7c9bff;--sun:0;--moon:1;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:1.0625rem/1.6 'Hanken Grotesk',system-ui,sans-serif;overflow-x:hidden}
+#field{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+#bar{position:fixed;top:0;left:0;width:100%;height:2px;background:var(--live);transform-origin:left;scale:0 1;z-index:2}
+header,main{max-width:76rem;margin:auto;padding:0 1.5rem}
+header{display:flex;justify-content:space-between;align-items:center;padding-block:1.25rem}
+.scene{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:5rem 0}
+h1,h2{font-weight:600;letter-spacing:-.035em;line-height:1.04;margin:0 0 1.5rem;max-width:13em;text-wrap:balance;text-shadow:0 0 24px var(--bg)}
+h1{font-size:clamp(2.4rem,5.6vw,5rem)}h2{font-size:clamp(2rem,4vw,3.5rem)}
+p,li{text-shadow:0 0 12px var(--bg)}ul,ol{list-style:none;padding:0}ul li{font-size:1.25rem;padding:.6rem 0;border-bottom:1px solid var(--surface)}
+a{color:var(--accent);margin-right:1rem}
+#wall{display:grid;gap:3rem;width:100%;margin-bottom:1.5rem}figure{margin:0;--p:0}
+figure svg{width:100%;display:block;fill:none;stroke:var(--accent);background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.draw{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p))}
+figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;padding-top:.75rem}
+.skeleton{height:1.4rem;width:100%;max-width:28rem;margin:.4rem 0;background:var(--surface)}#reset{display:none}
+@media (min-width:50em){.right>*{margin-left:46%}.right #wall{width:54%}.scene:not(.right):not(.mid)>*{max-width:34rem}.scene:first-child h1{max-width:11em}.mid{align-items:center;text-align:center}}
+@media (pointer:fine){figure{cursor:move}#reset{display:inline-block}}
+.brand{display:flex;align-items:center;gap:.6rem}.brand i{display:block;width:1.6rem}.brand svg,.room svg{display:block;width:100%}.room{width:100%;margin-bottom:3rem;--p:0}
+@media (min-width:50em){.right .room{width:60%;margin-left:40%}}
+@media (max-width:50em){.room .lbl{display:none}}
+header{min-height:5rem;box-sizing:border-box}.scene:first-child{min-height:calc(100svh - 5rem);padding:1rem 0;box-sizing:border-box}.scene:first-child h1{font-size:clamp(1.9rem,min(6vw,8.5svh),5rem)}
+@media (min-width:50em){.right .gallery{width:54%}}
+.brand img{width:2.6rem;border-radius:50%;background:#fff}
+.lead{font-size:clamp(1.2rem,2.2vw,1.7rem);max-width:30ch;line-height:1.35}.roles span{display:inline-block;border:1px solid var(--surface);background:var(--bg);border-radius:99px;padding:.2rem .8rem;margin:0 .4rem .4rem 0}
+dl{display:flex;flex-wrap:wrap;gap:2rem;margin:.5rem 0 0}dt{font-size:1.8rem;font-weight:600;color:var(--accent)}dd{margin:0;color:var(--muted)}
+.scene.hero{display:grid;gap:2rem;align-content:center;align-items:center}.scene.hero>*{max-width:none!important}.scene.hero h1{max-width:none}
+@media (min-width:50em){.scene.hero>*{max-width:58%!important}}
+@media (max-width:50em){dl{display:none}}
+.scene.mid>.tabs,.scene.mid>.room{width:100%;margin-inline:auto}.scene.mid .room{max-width:44rem}
+.services{padding:5rem 0;text-align:center}.services h2{margin-inline:auto}.bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem;text-align:left}
+.bento article{border:1px solid var(--surface);border-radius:18px;padding:1.5rem;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);transition:border-color .2s}.bento article:hover{border-color:var(--accent)}
+.bento article:first-child{grid-column:1/-1}.bento h3{margin:0 0 .25rem;font-size:1.4rem}.stack{color:var(--muted)}.sign{width:14rem;background:#fff;border-radius:14px;padding:.75rem;margin-inline:auto}
+</style>
+</body></html>

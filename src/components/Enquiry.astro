@@ -1,0 +1,74 @@
+---
+// src/components/Enquiry.astro: three-step email enquiry. Opens the visitor's own email app; sends to the Apps Script set in src/config.js.
+const services = ['Website or app', 'Logo and brand', 'Shop front or interior', 'Tender and compliance', 'AI and automation', 'Something else'];
+---
+<dialog id="enquiry" aria-labelledby="eq-title">
+  <form novalidate>
+    <button type="button" class="x icon" aria-label="Close">×</button>
+    <svg viewBox="0 0 300 24" aria-hidden="true"><path d="M12 12H288"/><path class="done" d="M12 12H288" pathLength="1"/><circle cx="12" cy="12" r="6"/><circle cx="150" cy="12" r="6"/><circle cx="288" cy="12" r="6"/></svg>
+    <h2 id="eq-title"></h2><p class="note" aria-live="polite"></p>
+    <fieldset><legend>What do you need?</legend>{services.map((s) => <label class="chip"><input type="radio" name="service" value={s} required/>{s}</label>)}</fieldset>
+    <fieldset><label>Tell me about it<textarea name="about" rows="4" required placeholder="What it is, who it is for, what done looks like"></textarea></label>
+      <label>When do you need it?<select name="when"><option>Flexible</option><option>Within 2 weeks</option><option>Within a month</option><option>In 1 to 3 months</option></select></label></fieldset>
+    <fieldset><label>Your name<input name="who" autocomplete="name" required/></label><label>Email<input name="email" type="email" autocomplete="email" required/></label><input name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true"/><label>Company (optional)<input name="company" autocomplete="organization"/></label><label>Phone (optional)<input name="phone" type="tel" autocomplete="tel"/></label><label><input type="checkbox" required/> Email me about this enquiry and keep these details for it.</label></fieldset>
+    <div class="nav"><button type="button" class="back">Back</button><button type="submit" class="btn">Continue</button></div>
+    <button type="button" class="copy">Copy message instead</button>
+  </form>
+</dialog>
+<script>
+import { FORM_URL } from '../config.js';
+const d = document.querySelector<HTMLDialogElement>('#enquiry')!, f = d.querySelector('form')!;
+const sets = [...f.querySelectorAll('fieldset')], $ = <T extends HTMLElement = HTMLElement>(s: string) => d.querySelector<T>(s)!;
+const titles = ['Let’s start your next project', 'Good choice. Now the idea', 'Last step'];
+let step = 0, project = '';
+const show = () => {
+  $('.nav').hidden = false;
+  sets.forEach((s, i) => (s.hidden = i !== step));
+  $('h2').textContent = titles[step]; $('.note').textContent = `Step ${step + 1} of 3`;
+  $('.done').style.strokeDashoffset = String(1 - step / 2);
+  $('.back').hidden = step === 0; $('.copy').hidden = step < 2;
+  $('[type=submit]').textContent = step < 2 ? 'Continue' : 'Send enquiry';
+};
+const message = () => {
+  const v = new FormData(f);
+  return `Hello Petro,\n\nI need: ${v.get('service')}${project ? `\nProject seen: ${project}` : ''}\nTimeline: ${v.get('when')}\n\n${v.get('about')}\n\nRegards,\n${v.get('who')}\n${v.get('company')}\n${v.get('phone')}`;
+};
+const valid = () => [...sets[step].querySelectorAll<HTMLInputElement>('input:not(.trap),textarea')].every((el) => el.reportValidity());
+document.addEventListener('click', (e) => {
+  const t = (e.target as HTMLElement).closest<HTMLElement>('[data-enquire]'); if (!t) return;
+  e.preventDefault(); project = t.dataset.enquire || ''; step = 0; show(); d.showModal();
+});
+$('.x').onclick = () => d.close();
+$('.back').onclick = () => { step--; show(); };
+f.onsubmit = async (e) => {
+  e.preventDefault(); if (!valid()) return;
+  if (step < 2) { step++; show(); return; }
+  const send = $<HTMLButtonElement>('[type=submit]'), note = $('.note');
+  if (!FORM_URL) { note.textContent = 'The form is not connected yet. Please copy the message and email it, or use WhatsApp.'; return; }
+  send.disabled = true; send.classList.add('loading'); note.textContent = 'Sending...';
+  try {
+    const r = await fetch(FORM_URL, { method: 'POST', body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), project }) });
+    if (!(await r.json()).ok) throw 0;
+    f.reset(); sets.forEach((x) => (x.hidden = true)); $('.nav').hidden = true; $('.copy').hidden = true;
+    $('h2').textContent = 'Sent. Thank you.'; note.textContent = 'A confirmation is on its way. Check your spam folder too.'; $('.done').style.strokeDashoffset = '0';
+  } catch { note.textContent = 'That did not send. Try again later, copy the message, or use WhatsApp.'; }
+  finally { send.disabled = false; send.classList.remove('loading'); }
+};
+$('.copy').onclick = async () => {
+  if (!valid()) return;
+  const text = `To: petrographics.adm@gmail.com\n\n${message()}`;
+  try { await navigator.clipboard.writeText(text); $('.note').textContent = 'Copied. Paste it into any email.'; }
+  catch { $('.note').textContent = 'Please email petrographics.adm@gmail.com'; }
+};
+</script>
+<style is:global>
+#enquiry{width:min(32rem,calc(100% - 2rem));max-height:calc(100svh - 2rem);border:1px solid var(--surface);border-radius:16px;padding:1.5rem;background:var(--bg);color:var(--text)}
+#enquiry::backdrop{background:rgb(12 19 34/.6);backdrop-filter:blur(8px)}
+#enquiry h2{font-size:1.6rem;margin:.5rem 0 0}#enquiry fieldset{border:0;padding:0;margin:0 0 1rem}
+#enquiry label{display:block;margin-bottom:.75rem}#enquiry input:not([type=radio],[type=checkbox]),#enquiry textarea,#enquiry select{display:block;box-sizing:border-box;width:100%;font:inherit;padding:.6rem;background:var(--surface);color:var(--text);border:0;border-radius:8px}
+#enquiry .chip{display:inline-block;margin:0 .4rem .5rem 0;padding:.45rem .8rem;border:1px solid var(--surface);border-radius:99px;cursor:pointer}.chip:has(:checked){border-color:var(--live);background:var(--surface)}
+#enquiry .x{float:right}#enquiry svg{width:80%;fill:var(--live);stroke:var(--surface);stroke-width:2}
+#enquiry .done{stroke:var(--live);stroke-dasharray:1;transition:stroke-dashoffset .6s}#enquiry circle{stroke:none}
+#enquiry .nav{display:flex;justify-content:space-between;gap:1rem}#enquiry .nav .btn{margin-left:auto}#enquiry .copy{margin-top:.5rem}
+#enquiry [hidden]{display:none}#enquiry .trap{position:absolute;left:-9999px}#enquiry input[type=checkbox]{display:inline;width:auto}
+</style>
