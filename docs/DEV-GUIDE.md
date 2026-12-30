@@ -123,8 +123,8 @@ Change the two values at the top each time. Keep the same PowerShell window open
 cd C:\Dev\portfolio
 
 # name this update: branch and message
-$b = "stage/05-contact-form"
-$m = "feat(site): stage 05 contact form and emails"
+$b = "stage/06-theatre-wheel"
+$m = "feat(site): stage 06 work theatre"
 
 # start from the latest main
 git switch main
@@ -134,7 +134,7 @@ git pull
 git switch -c $b
 
 # ONLY if you were sent a zip: unpack it over the project (check the file name)
-Expand-Archive "$HOME\Downloads\portfolio-stage-05.zip" . -Force
+Expand-Archive "$HOME\Downloads\portfolio-stage-06.zip" . -Force
 
 # this stage only: remove files that were replaced
 git rm --ignore-unmatch public/work/isentinel.webp docs/RULES.md src/components/Tabs.astro src/components/Gallery.astro
