@@ -3,7 +3,7 @@ Path: docs/DEV-GUIDE.md
 
 Windows 10 or 11, PowerShell. This file is in a public repo, so never put a password or key in it.
 
-Live site: https://petro.malamule.workers.dev
+Live site: https://portfolio.petromalamule.workers.dev
 
 | Part | When you need it |
 |---|---|
@@ -73,7 +73,7 @@ cd C:\Dev\portfolio
 code .
 
 # set the address visitors write to (stays on this PC, Git ignores it)
-Set-Content .env "PUBLIC_CONTACT_EMAIL=your-address-here"
+Add-Content .env "`nPUBLIC_CONTACT_EMAIL=your-address-here"
 ```
 
 Already have the folder from before? Skip the clone, and run this once so it points at the current repository name:
@@ -106,17 +106,14 @@ Publish with `npm run deploy` only from an up to date `main` (part 5).
 
 A brand new Cloudflare account is asked to register a `workers.dev` name on the first publish.
 
-### Move to the new web address (once ever)
-1. Cloudflare dashboard, Workers and Pages, Change next to Your subdomain, enter `malamule`.
-2. Do one full update (part 5). It creates the project `petro`.
-3. When https://petro.malamule.workers.dev opens, delete the old project:
+### Remove old projects (once, after the new address is checked)
+The site is published as the project `portfolio`. Delete earlier copies only after https://portfolio.petromalamule.workers.dev shows the latest version.
 
 ```powershell
-# remove the old address
+# remove the old addresses (an error saying it does not exist is fine)
+npx wrangler delete --name petro
 npx wrangler delete --name petro-portfolio
 ```
-
-If `malamule` is taken, choose another name and change `SITE_URL` in `src/config.js` before publishing.
 
 ## 5. Every update
 Change the two values at the top each time. Keep the same PowerShell window open to the end, or set them again.
@@ -126,8 +123,8 @@ Change the two values at the top each time. Keep the same PowerShell window open
 cd C:\Dev\portfolio
 
 # name this update: branch and message
-$b = "stage/02-layout-portfolio"
-$m = "feat(site): stage 02 layout, portfolio and automation"
+$b = "stage/06-theatre-wheel"
+$m = "feat(site): stage 06 work theatre"
 
 # start from the latest main
 git switch main
@@ -137,7 +134,10 @@ git pull
 git switch -c $b
 
 # ONLY if you were sent a zip: unpack it over the project (check the file name)
-Expand-Archive "$HOME\Downloads\portfolio-stage-02.zip" . -Force
+Expand-Archive "$HOME\Downloads\portfolio-stage-06.zip" . -Force
+
+# this stage only: remove files that were replaced
+git rm --ignore-unmatch public/work/isentinel.webp docs/RULES.md src/components/Tabs.astro src/components/Gallery.astro
 
 # ONLY if you are editing yourself: make the changes now, and save the files
 code .
@@ -180,8 +180,8 @@ To check on your phone before publishing, run `npm run dev -- --host` and open t
 ## 6. Common changes
 | Change | File |
 |---|---|
-| Add a project to "All work" | Put a `.webp` image in `public/work`, add a line in `src/components/Tabs.astro` |
-| Featured projects, services, skills, experience | `src/data/profile.js` |
+| Add a piece to the work wheel | Put a `.webp` image in `public/work`, add a line in `src/data/work.js` |
+| Case studies, hero paths, services, skills, experience | `src/data/profile.js` |
 | Automation steps | `src/components/Workflow.astro` |
 | Contacts and web address | `src/config.js` |
 | Email address on the site | `.env` |
@@ -205,15 +205,30 @@ py scripts/og.py
 
 `scripts/images.py` and `scripts/logos.py` record how the first images were made and need the original files to run.
 
-## 7. Enquiry emails (once ever)
+## 7. Switch on the enquiry form (once ever)
+Until this is done the form sends by WhatsApp. After it, the form submits on the page, saves the lead in a Google Sheet, emails you the details and emails the prospect a reply that fits the service they chose.
+
+In the browser:
 1. Sign in to the Google account that should receive enquiries and open https://script.google.com
 2. New project. Delete what is there, paste all of `apps-script/Code.gs`. Check that `OWNER` at the top is that account. Save.
-3. Pick `setup` in the function list, press Run, allow the permissions.
-4. Deploy, New deployment, type Web app. Execute as: Me. Who has access: Anyone. Copy the URL.
-5. Paste it between the quotes of `FORM_URL` in `src/config.js`, then do an update (part 5).
-6. Send yourself a test. When you answer someone, change Status from New to Replied.
+3. Pick `setup` in the function list, press Run, and allow the permissions.
+4. Deploy, New deployment, type Web app. Execute as: Me. Who has access: Anyone. Copy the Web app URL (it ends in /exec).
 
-After editing Code.gs: Deploy, Manage deployments, edit, New version.
+Then in PowerShell, with your URL in place of the placeholder:
+
+```powershell
+cd C:\Dev\portfolio
+# add the form address to the local settings file
+Add-Content .env "`nPUBLIC_FORM_URL=PASTE-THE-URL-HERE"
+# publish
+npm run deploy
+```
+
+Send yourself a test from the live site. When you answer someone, change Status in the sheet from New to Replied, or they get a check-in after a day.
+
+After editing Code.gs later: Deploy, Manage deployments, edit, New version. The URL stays the same.
+
+A free Google account can email 100 recipients a day, about 50 enquiries.
 
 ## 8. Undo
 Fastest: Cloudflare dashboard, Workers and Pages, petro, Deployments, roll back. Then fix the code:

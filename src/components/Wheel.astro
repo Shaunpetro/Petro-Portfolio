@@ -1,0 +1,132 @@
+---
+// src/components/Wheel.astro: the work theatre. The screen darkens, holds, and scrolling turns the arc. Add pieces in src/data/work.js.
+import { groups, work } from '../data/work.js';
+---
+<div class="wheel">
+  <div class="house" aria-hidden="true"></div>
+  <div class="wheel-pin">
+  <span class="wheel-word" aria-hidden="true">WORK</span>
+  <h2>Work that exists on screens and on walls.</h2>
+  <div class="wheel-groups" role="group" aria-label="Show">{groups.map((g, i) => <button type="button" data-group={g} aria-pressed={i === 0 ? 'true' : 'false'}>{g}</button>)}</div>
+  <div class="wheel-stage" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Work">
+    {work.map(([file, name, group, note, fit]) => <figure class={fit ? 'wheel-card fill' : 'wheel-card'} data-group={group} data-name={name} data-note={`${group}. ${note}`}><img src={`/work/${file}.webp`} alt={name} draggable="false" loading="lazy"/></figure>)}
+  </div>
+  <div class="wheel-bar"><button type="button" class="icon wheel-prev" aria-label="Previous piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button><p aria-live="polite"><b></b><span></span></p><button type="button" class="icon wheel-next" aria-label="Next piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button></div>
+  <p class="wheel-actions"><button type="button" class="ghost wheel-open">View larger</button><button type="button" class="btn" data-enquire="">Ask about this piece</button></p>
+  <p class="wheel-foot"><span class="wheel-count"></span><span class="wheel-hint">Scroll to turn</span><button type="button" class="wheel-skip">Skip past</button></p>
+  </div>
+</div>
+<script>
+const box = document.querySelector<HTMLElement>('.wheel')!, stage = box.querySelector<HTMLElement>('.wheel-stage')!;
+const all = [...stage.querySelectorAll<HTMLElement>('figure')], tabs = [...box.querySelectorAll<HTMLButtonElement>('[data-group]:not(figure)')];
+const ask = box.querySelector<HTMLElement>('[data-enquire]')!, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pin = box.querySelector<HTMLElement>('.wheel-pin')!, house = box.querySelector<HTMLElement>('.house')!;
+const TURN = 13;   // degrees between neighbours: smaller sits closer
+let spread = 1;
+let cards = all, pos = 0, down: { x: number; pos: number; moved: boolean } | null = null;
+// preselects the matching enquiry option
+const services: Record<string, string> = { Logos: 'Logo and brand', Print: 'Printing', 'Signage and apparel': 'Signage and apparel', 'Web and apps': 'Website or app', Interiors: 'Interiors' };
+const at = () => ((Math.round(pos) % cards.length) + cards.length) % cards.length;
+const show = () => {
+  const n = cards.length;
+  cards.forEach((c, i) => {
+    let d = (((i - pos) % n) + n) % n; if (d > n / 2) d -= n;   // shortest way round
+    const far = Math.abs(d), on = far < 4.6;
+    c.style.visibility = on ? 'visible' : 'hidden';
+    const lift = 'calc(var(--w) * 3.2)';   // distance from the arc centre to the card middle, so the card grows about itself
+    c.style.transform = `rotate(${d * TURN * (.1 + .9 * spread)}deg) translateY(calc(${lift} * -1)) scale(${1 + .2 * Math.max(0, 1 - far)}) translateY(${lift})`;
+    c.style.opacity = String(Math.min(1, Math.max(0, 4.6 - far)));
+    c.style.filter = `brightness(${Math.max(.3, 1 - .2 * far)})`;   // stage light falls off to the sides
+    c.style.zIndex = String(100 - Math.round(far * 10));
+  });
+  const { name = '', note = '' } = cards[at()].dataset;
+  box.querySelector('b')!.textContent = name; box.querySelector('p span')!.textContent = note; ask.dataset.enquire = name;
+  ask.dataset.service = services[cards[at()].dataset.group || ''] || '';
+  box.querySelector('.wheel-count')!.textContent = `${at() + 1} of ${n}`;
+};
+// Scrolling is the one source of position: the track is as long as the number of pieces.
+const size = () => { const h = pin.offsetHeight; return { h, fan: h * .2, step: h * .16 }; };
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const fit = () => { if (still) return; const { h, fan, step } = size(); box.style.height = `${h + fan + (cards.length - 1) * step}px`; };
+const turn = () => {
+  if (still) return;
+  const { h, fan, step } = size(), r = box.getBoundingClientRect();
+  pos = Math.min(cards.length - 1, Math.max(0, (-r.top - fan) / step));
+  spread = clamp((h * .7 - r.top) / (h * .7));   // fully open on arrival, so the Work link lands on a set stage
+  house.style.opacity = String(Math.min(clamp((h * .75 - r.top) / (h * .75)), clamp((r.bottom - h * .4) / (h * .6))));
+  show();
+};
+const seek = (to: number) => {
+  const { fan, step } = size();
+  window.scrollTo({ top: scrollY + box.getBoundingClientRect().top + fan + to * step, behavior: 'instant' });
+  turn();
+};
+const go = (by: number) => {
+  if (still) { pos = Math.round(pos) + by; show(); return; }
+  const n = cards.length; seek((((Math.round(pos) + by) % n) + n) % n);
+};
+const open = () => {
+  const img = cards[at()].querySelector('img')!, v = document.querySelector<HTMLDialogElement>('#viewer')!;
+  v.querySelector('img')!.src = img.src; v.querySelector('img')!.alt = img.alt; v.querySelector('figcaption')!.textContent = img.alt; v.showModal();
+};
+tabs.forEach((t) => (t.onclick = () => {
+  tabs.forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+  cards = all.filter((c) => t.dataset.group === 'All' || c.dataset.group === t.dataset.group);
+  all.forEach((c) => (c.hidden = !cards.includes(c))); pos = 0; fit(); if (still) show(); else seek(0);
+}));
+box.querySelector<HTMLElement>('.wheel-prev')!.onclick = () => go(-1);
+box.querySelector<HTMLElement>('.wheel-next')!.onclick = () => go(1);
+box.querySelector<HTMLElement>('.wheel-open')!.onclick = open;
+stage.onkeydown = (e) => {
+  if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'Enter') open(); else return;
+  e.preventDefault();
+};
+stage.onpointerdown = (e) => { down = { x: e.clientX, pos: Math.round(pos), moved: false }; };
+stage.onpointermove = (e) => {
+  if (!down) return;
+  const dx = e.clientX - down.x;
+  if (!down.moved && Math.abs(dx) < 6) return;
+  if (!down.moved) { down.moved = true; stage.classList.add('dragging'); stage.setPointerCapture(e.pointerId); }
+  const to = down.pos - dx / (cards[0].offsetWidth * .7);
+  if (still) { pos = to; show(); } else seek(Math.min(cards.length - 1, Math.max(0, to)));
+};
+stage.onpointerup = (e) => {
+  if (!down) return;
+  const tap = !down.moved; down = null; stage.classList.remove('dragging');
+  if (!tap) return go(0);
+  const card = (e.target as HTMLElement).closest('figure'); if (!card) return;
+  const n = cards.length; let step = (cards.indexOf(card) - at() + n) % n; if (step > n / 2) step -= n;
+  step ? go(step) : open();
+};
+stage.onpointercancel = () => { down = null; stage.classList.remove('dragging'); go(0); };
+box.querySelector<HTMLElement>('.wheel-skip')!.onclick = () => window.scrollTo({ top: scrollY + box.getBoundingClientRect().bottom, behavior: 'instant' });
+let queued = false;
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; turn(); }); } }, { passive: true });
+addEventListener('resize', () => { fit(); turn(); });
+if (still) show(); else { fit(); turn(); }
+</script>
+<style is:global>
+#work{padding-top:0}
+.wheel{--w:min(clamp(13rem,22vw,19rem),33svh);position:relative;align-self:flex-start;width:100vw;margin:0 0 clamp(3rem,7vw,5rem) calc(50% - 50vw)}
+.house{position:fixed;inset:0;background:#05070d;opacity:0;pointer-events:none;z-index:3}
+.wheel-pin{--bg:#05070d;--surface:#1a2236;--text:#eef0f3;--muted:#a9b1c2;--accent:#e08a9b;--live:#7c9bff;color-scheme:dark;position:sticky;top:0;z-index:4;box-sizing:border-box;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;color:var(--text);text-align:center;background:radial-gradient(60% 55% at 50% 48%,#1d2945 0,transparent 100%),var(--bg)}
+.wheel-pin>*{position:relative}
+.wheel-pin h2{font-size:clamp(1.3rem,3.2vw,2.2rem);max-width:none;margin:0 0 1rem;padding:0 1rem}
+.wheel-pin>.wheel-word{position:absolute;top:30%;left:50%;translate:-50% 0;font-weight:700;font-size:28vw;line-height:1;letter-spacing:-.04em;color:#fff;opacity:.04;pointer-events:none}
+.wheel-groups{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+.wheel-groups button{margin:0;min-height:2.5rem;padding:.35rem 1rem;border-radius:99px}
+.wheel-groups button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.wheel-pin>.wheel-stage{flex:none;width:100%;height:calc(var(--w) * 1.95);mask-image:linear-gradient(#000 78%,transparent);overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+.wheel-stage:focus-visible{outline:3px solid var(--live);outline-offset:-3px}
+.wheel-stage.dragging{cursor:grabbing}
+.wheel-card{position:absolute;top:calc(var(--w) * .2);left:calc(50% - var(--w) / 2);width:var(--w);aspect-ratio:4/5;margin:0;background:#fff;border:1px solid var(--surface);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgb(0 0 0/.55);transform-origin:50% calc(var(--w) * 3.825);transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .35s,filter .35s}
+.wheel-card[hidden]{display:none}.dragging .wheel-card{transition:none}
+.wheel-card img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}.wheel-card.fill img{object-fit:cover}
+.wheel-bar{display:flex;align-items:center;justify-content:center;gap:1rem;margin:.5rem 0}.wheel-bar p{width:min(20rem,60vw);margin:0;text-align:center;min-height:3.4em}.wheel-bar span{display:block;color:var(--muted);font-size:.95rem}
+.wheel-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:.5rem 0 0}.wheel-actions>*{margin:0}
+.wheel-foot{display:flex;align-items:center;justify-content:center;gap:1.25rem;margin:.5rem 0 0;font-size:.9rem;color:var(--muted)}
+.wheel-foot button{margin:0;min-height:2.5rem;padding:.3rem .9rem;font-size:.9rem}
+@media (max-width:40em){.wheel-groups{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%;box-sizing:border-box;padding:4px 1rem}.wheel-groups button{flex:none}.wheel{--w:min(47vw,33svh)}.wheel-bar{gap:.5rem}}
+@media (max-height:40em){.wheel{--w:min(22vw,28svh)}.wheel{--w:min(22vw,27svh)}.wheel-pin h2,.wheel-hint,.wheel-bar span{display:none}.wheel-bar p{min-height:0}.wheel-bar,.wheel-actions,.wheel-foot{margin:.15rem 0}.wheel-pin button{min-height:2.4rem}}
+@media (prefers-reduced-motion:reduce){.wheel-card{transition:none}.house,.wheel-hint,.wheel-skip{display:none}.wheel-pin{position:static;height:auto;padding:3rem 0}}
+</style>

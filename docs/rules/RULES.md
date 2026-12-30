@@ -1,7 +1,7 @@
 # Petro Portfolio: 43 Rules (v1.0)
 
 Path: docs/rules/RULES.md
-Version: 1.0, draft until Petro signs off
+Version: 1.1, approved by Petro on 2026-12-30
 Effective: 2026-12-28
 Owner: Petro P. Malamule
 
@@ -66,7 +66,7 @@ Adapted from the Ubuveil Management System rules v2.0 for a static Astro site on
 ## Portfolio specific (36-40)
 
 36. **Facts only.** Never invent history, clients, results, dates, roles or qualifications. Missing facts are `[NEEDED: ...]` in documents and are left off the live site.
-37. **Permission before publishing** a client name, logo or photo. Recorded in `docs/CONTENT.md`, which stays out of the public repo. Mockups are labelled "Concept mockup". Private data in screenshots is blurred.
+37. **Permission before publishing** a client name, logo or photo. Recorded in `docs/CONTENT.md`, which stays out of the public repo. Mockups are labelled "Concept mockup". Private data in screenshots is blurred. Standing permission (stated by Petro, 2026-12-29): signed design and software contracts tell clients that approved work may be used for marketing, and unapproved work may be reused for other clients. Unapproved work is shown only as a concept with the first client's details removed. Work done before a contract or as an employee needs written consent. Personal data about third parties is never published.
 38. **Visitor privacy.** Collect only what an enquiry needs. The privacy note must match what the site really does.
 39. **Fail-safe alignment.** Section 12 lists each file touched with SIG-1 (first line), SIG-2 (line count), SIG-3 (last commit), SIG-4 (last line).
 40. **Dependency sign-off** is recorded in section 10 before any code uses it.
@@ -80,4 +80,5 @@ Adapted from the Ubuveil Management System rules v2.0 for a static Astro site on
 ---
 
 ## Changelog
+- **v1.1** (2026-12-30): approved. Rule 37 records the contract permission for marketing use.
 - **v1.0** (2026-12-28): adapted from UMS v2.0. Rules 36 to 38 replaced with portfolio rules. Tauri, Rust, S3 and i18n requirements removed.

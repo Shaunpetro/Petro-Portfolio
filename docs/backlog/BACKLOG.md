@@ -4,12 +4,12 @@ Path: docs/backlog/BACKLOG.md
 | ID | Item | Blocks launch | Owner |
 |---|---|---|---|
 | B01 | Add PUBLIC_CONTACT_EMAIL to .env and redeploy | Yes | Petro |
-| B02 | Deploy the Apps Script and set FORM_URL (DEV-GUIDE H) | No, the app fallback works | Petro |
-| B03 | Written permission for every client name, logo and photo on the site | Yes | Petro |
+| B02 | Deploy the Apps Script and set PUBLIC_FORM_URL (DEV-GUIDE part 7) | Yes, the form sends by WhatsApp until then | Petro |
+| B03 | Check each client shown is covered by rule 37 (signed contract or written consent) | Yes | Petro |
 | B04 | Project facts for each case study: year, problem, role, tools, result | No | Petro |
 | B05 | CV as PDF, then replace "Request my CV" with a download | No | Petro |
 | B06 | Confirm employer names and dates for the experience list | No | Petro |
-| B07 | Retake the iSentinel screenshot: weather failed to load and a raw span tag shows | No | Petro |
+| B07 | Retake the full iSentinel screenshot (the site shows a crop for now) | No | Petro |
 | B08 | Short About facts: location, availability, a photo if wanted | No | Petro |
 | B09 | Testimonials, real ones with permission | No | Petro |
 | B10 | Custom domain, then update SITE_URL | No | Petro |
@@ -21,3 +21,6 @@ Path: docs/backlog/BACKLOG.md
 | B16 | Add Turnstile to the enquiry form before or soon after FORM_URL goes live | No | Stage 3 |
 | B17 | Add a script-src Content Security Policy | No | Developer |
 | B18 | Cover private data in screenshots with solid boxes, not blur | No | Developer |
+| B19 | Year by year archive (the filterable wheel is done) | No | Developer |
+| B20 | Stage 05: print mark effects, card flip, before and after, code panel | No | Developer |
+| B21 | Original artwork files to replace WhatsApp copies | No | Petro |

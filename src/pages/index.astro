@@ -5,12 +5,13 @@ import '@fontsource/hanken-grotesk/600.css';
 import '../styles/buttons.css';
 import '../styles/site.css';
 import room from '../assets/reception.svg?raw';
-import Tabs from '../components/Tabs.astro';
+import CaseStudies from '../components/CaseStudies.astro';
+import Wheel from '../components/Wheel.astro';
 import Enquiry from '../components/Enquiry.astro';
 import Workflow from '../components/Workflow.astro';
 import { CONTACT, SITE_URL, FORM_URL } from '../config.js';
-import { nav, featured, services, skills, roles } from '../data/profile.js';
-const description = 'Petro P. Malamule designs brands, builds software and understands the operation behind it. Brand design, web and Android apps, tenders and compliance, AI workflows.';
+import { nav, paths, services, facts, skills, roles } from '../data/profile.js';
+const description = 'Petro P. Malamule designs brands, builds software and understands the operation behind it. Brand, print, signage and interiors, web and Android apps, tenders and compliance, AI workflows.';
 const mail = CONTACT.email ? `mailto:${CONTACT.email}` : '';
 ---
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -31,46 +32,42 @@ const mail = CONTACT.email ? `mailto:${CONTACT.email}` : '';
 <main>
 <section class="scene hero"><div>
 <h1>Petro P. Malamule</h1><p class="lead">I design the brand, build the software and understand the operation behind it.</p>
-<p class="roles"><span>Brand designer</span><span>Software developer</span><span>Operations and tenders</span></p>
+<div class="paths">{paths.map(([href, title, text]) => <a class="path" href={href}><b>{title}</b><span>{text}</span></a>)}</div>
 <p class="actions"><a class="btn" href="#" data-enquire="">Start a project</a><a class="ghost" href="#work">See my work</a><a class="ghost" href={CONTACT.whatsapp}>WhatsApp</a></p>
-<dl><div><dt>2015</dt><dd>Designing since</dd></div><div><dt>2017</dt><dd>Web design since</dd></div><div><dt>5+ yrs</dt><dd>Software deployment and support</dd></div></dl>
+<dl>{facts.slice(0, 3).map(([n, label]) => <div><dt>{n}</dt><dd>{label}</dd></div>)}</dl>
 </div></section>
 
-<section class="scene mid" id="work"><h2>Work that exists on screens and on walls.</h2>
-<div class="featured">{featured.map((p) => <article>
-<div class="shots">{p.images.map(([file, alt]) => <img src={`/work/${file}.webp`} alt={alt} loading="lazy"/>)}</div>
-<div><h3>{p.name}</h3><p>{p.text}</p><p class="tags">{p.tags}</p><button class="ghost" data-enquire={p.name}>Ask about this</button></div>
-</article>)}</div>
-<h3 class="all">All work</h3>
-<Tabs/>
+<section class="scene mid" id="work"><Wheel/>
+<CaseStudies/>
 </section>
 
 <section class="block" id="services"><h2>What I do</h2>
-<div class="bento">{services.map(([name, text, service]) => <article><h3>{name}</h3><p>{text}</p><button class="ghost" data-enquire={name} data-service={service}>Ask about this</button></article>)}</div>
+<div class="bento">{services.map(([name, text, service], i) => <article><small>{String(i + 1).padStart(2, '0')}</small><h3>{name}</h3><p>{text}</p><button class="ghost" data-enquire={name} data-service={service}>Ask about this</button></article>)}</div>
 <div class="room" set:html={room}/>
 </section>
 
-<section class="scene"><h2>Agents that plan, make and check.</h2><p>A recorded example, one step at a time.</p>
+<section class="scene" id="automation"><h2>Agents that plan, make and check.</h2><p>A recorded example, one step at a time.</p>
 <Workflow/></section>
 
-<section class="block about" id="about"><h2>One person across the whole job.</h2>
+<section class="scene" id="about"><div class="about">
+<h2>One person across the whole job.</h2>
 <div><p class="lead">I started in design, moved into the web and software support, then worked inside operations: accounts, IT, procurement and tenders.</p>
 <p>So when you ask for a logo, a system or a tender pack, I look at the job behind it: what people see, what your team uses, and the paperwork that keeps you trading.</p></div>
+<dl class="facts">{facts.map(([n, label]) => <div><dt>{n}</dt><dd>{label}</dd></div>)}</dl>
 <dl class="skills">{skills.map(([group, text]) => <div><dt>{group}</dt><dd>{text}</dd></div>)}</dl>
-</section>
-
-<section class="scene right" id="experience"><h2>Each role added a layer.</h2>
+<div id="experience"><h3>Experience</h3>
 <ol class="timeline">{roles.map(([when, title, text]) => <li><small>{when}</small><b>{title}</b><span>{text}</span></li>)}</ol>
-{mail && <a class="ghost" href={`${mail}?subject=CV%20request`}>Request my CV</a>}</section>
+{mail && <a class="ghost" href={`${mail}?subject=CV%20request`}>Request my CV</a>}</div>
+</div></section>
 
-<section class="scene mid" id="contact"><h2>Bring me the problem.</h2><p class="actions"><button class="btn" data-enquire="">{mail ? 'Email me' : 'Start a project'}</button><a class="ghost" href={CONTACT.whatsapp}>WhatsApp</a></p>
+<section class="scene mid" id="contact"><h2>Bring me the problem.</h2><p class="actions"><button class="btn" data-enquire="">Send an enquiry</button><a class="ghost" href={CONTACT.whatsapp}>WhatsApp</a></p>
 <img class="sign" src="/petro-wordmark.png" alt="Petro P." width="711" height="305" loading="lazy"/></section>
 </main>
 <footer>
 <p>{mail && <a href={mail}>Email</a>}<a href={CONTACT.whatsapp}>WhatsApp</a><a href={CONTACT.github}>GitHub</a><a href={CONTACT.x}>X</a><a href={CONTACT.facebook}>Facebook</a></p>
 <details><summary>Privacy</summary><p>{FORM_URL
   ? 'The enquiry form stores your name, contact details and brief in a Google Sheet and sends email through Google, only to handle your enquiry.'
-  : 'The enquiry form prepares a message in your own app. This site does not store what you type.'} For deletion or questions, {CONTACT.email ? `write to ${CONTACT.email}` : 'send a WhatsApp'}.</p></details>
+  : 'The enquiry form puts your message into WhatsApp for you to send. This site does not store what you type.'} For deletion or questions, {CONTACT.email ? `write to ${CONTACT.email}` : 'send a WhatsApp'}.</p></details>
 <p>&copy; {new Date().getFullYear()} Petro P. Malamule</p>
 </footer>
 <Enquiry/>

@@ -1,6 +1,6 @@
 ---
-// src/components/Enquiry.astro: three-step enquiry. Posts to the Apps Script in src/config.js, else opens email or WhatsApp.
-const services = ['Website or app', 'Logo and brand', 'Shop front or interior', 'Tender and compliance', 'AI and automation', 'Something else'];
+// src/components/Enquiry.astro: three-step enquiry. Submits to the Apps Script (FORM_URL), which emails both sides. Without it, sends by WhatsApp.
+const services = ['Logo and brand', 'Printing', 'Signage and apparel', 'Interiors', 'Website or app', 'Tender and compliance', 'AI and automation', 'Something else'];
 ---
 <dialog id="enquiry" aria-labelledby="eq-title">
   <form novalidate>
@@ -12,7 +12,7 @@ const services = ['Website or app', 'Logo and brand', 'Shop front or interior', 
       <label>When do you need it?<select name="when"><option>Flexible</option><option>Within 2 weeks</option><option>Within a month</option><option>In 1 to 3 months</option></select></label></fieldset>
     <fieldset><label>Your name<input name="who" autocomplete="name" required/></label><label>Email<input name="email" type="email" autocomplete="email" required/></label><input name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true"/><label>Company (optional)<input name="company" autocomplete="organization"/></label><label>Phone (optional)<input name="phone" type="tel" autocomplete="tel"/></label><label><input type="checkbox" required/> Contact me about this enquiry and keep these details for it.</label></fieldset>
     <div class="nav"><button type="button" class="back">Back</button><button type="submit" class="btn">Continue</button></div>
-    <button type="button" class="copy">Copy message instead</button>
+    <p class="wa-row" hidden><a class="ghost wa" target="_blank" rel="noopener">Send it on WhatsApp instead</a></p>
   </form>
 </dialog>
 <script>
@@ -26,8 +26,8 @@ const show = () => {
   sets.forEach((s, i) => (s.hidden = i !== step));
   $('h2').textContent = titles[step]; $('.note').textContent = `Step ${step + 1} of 3`;
   $('.done').style.strokeDashoffset = String(1 - step / 2);
-  $('.back').hidden = step === 0; $('.copy').hidden = step < 2;
-  $('[type=submit]').textContent = step < 2 ? 'Continue' : FORM_URL ? 'Send enquiry' : CONTACT.email ? 'Open my email app' : 'Send on WhatsApp';
+  $('.back').hidden = step === 0; $('.wa-row').hidden = true;
+  $('[type=submit]').textContent = step < 2 ? 'Continue' : FORM_URL ? 'Send enquiry' : 'Send on WhatsApp';
 };
 const message = () => {
   const v = new FormData(f);
@@ -47,38 +47,32 @@ f.onsubmit = async (e) => {
   e.preventDefault(); if (!valid()) return;
   if (step < 2) { step++; show(); return; }
   const send = $<HTMLButtonElement>('[type=submit]'), note = $('.note');
-  if (!FORM_URL) {
-    const text = encodeURIComponent(message());
-    if (CONTACT.email) {
-      const subject = encodeURIComponent(`New enquiry: ${new FormData(f).get('service')}`);
-      location.href = `mailto:${CONTACT.email}?subject=${subject}&body=${text}`;
-    } else window.open(`${CONTACT.whatsapp}?text=${text}`, '_blank', 'noopener');
-    note.textContent = 'Press send in the app that opened. If nothing opened, copy the message below.'; return;
-  }
-  send.disabled = true; send.classList.add('loading'); note.textContent = 'Sending...';
+  const link = `${CONTACT.whatsapp}?text=${encodeURIComponent(message())}`;
+  if (!FORM_URL) { window.open(link, '_blank', 'noopener'); note.textContent = 'Press send in WhatsApp to finish.'; return; }
+  send.disabled = true; send.classList.add('loading'); note.textContent = 'Sending...'; $('.wa-row').hidden = true;
   try {
-    const r = await fetch(FORM_URL, { method: 'POST', body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), project }) });
-    if (!(await r.json()).ok) throw 0;
-    f.reset(); sets.forEach((x) => (x.hidden = true)); $('.nav').hidden = true; $('.copy').hidden = true;
-    $('h2').textContent = 'Sent. Thank you.'; note.textContent = 'A confirmation is on its way. Check your spam folder too.'; $('.done').style.strokeDashoffset = '0';
-  } catch { note.textContent = 'That did not send. Try again later, copy the message, or use WhatsApp.'; }
+    const data = Object.fromEntries(new FormData(f));
+    const r = await fetch(FORM_URL, { method: 'POST', body: JSON.stringify({ ...data, project }) });
+    const result = await r.json();
+    if (!result.ok) throw result.reason;
+    f.reset(); sets.forEach((x) => (x.hidden = true)); $('.nav').hidden = true;
+    $('h2').textContent = 'Sent. Thank you.'; $('.done').style.strokeDashoffset = '0';
+    note.textContent = result.mailed ? `A confirmation is on its way to ${data.email}. Check your spam folder too.` : 'I have your enquiry and will reply to you.';
+  } catch (reason) {
+    note.textContent = reason === 'wait' ? 'I already have a recent message from you. Please try again in a few minutes.' : 'That did not send. Please try again, or use WhatsApp.';
+    $<HTMLAnchorElement>('.wa').href = link; $('.wa-row').hidden = false;
+  }
   finally { send.disabled = false; send.classList.remove('loading'); }
-};
-$('.copy').onclick = async () => {
-  if (!valid()) return;
-  const text = CONTACT.email ? `To: ${CONTACT.email}\n\n${message()}` : message();
-  try { await navigator.clipboard.writeText(text); $('.note').textContent = 'Copied. Paste it into an email or WhatsApp.'; }
-  catch { $('.note').textContent = 'Copy did not work. Please use WhatsApp.'; }
 };
 </script>
 <style is:global>
-#enquiry{width:min(32rem,calc(100% - 2rem));max-height:calc(100svh - 2rem);border:1px solid var(--surface);border-radius:16px;padding:1.5rem;background:var(--bg);color:var(--text)}
+#enquiry{box-sizing:border-box;width:min(32rem,calc(100% - 2rem));max-height:calc(100svh - 2rem);border:1px solid var(--surface);border-radius:16px;padding:1.5rem;background:var(--bg);color:var(--text)}
 #enquiry::backdrop{background:rgb(12 19 34/.6);backdrop-filter:blur(8px)}
 #enquiry h2{font-size:1.6rem;margin:.5rem 0 0}#enquiry fieldset{border:0;padding:0;margin:0 0 1rem}
 #enquiry label{display:block;margin-bottom:.75rem}#enquiry input:not([type=radio],[type=checkbox]),#enquiry textarea,#enquiry select{display:block;box-sizing:border-box;width:100%;font:inherit;padding:.6rem;background:var(--surface);color:var(--text);border:0;border-radius:8px}
 #enquiry .chip{display:inline-block;margin:0 .4rem .5rem 0;padding:.45rem .8rem;border:1px solid var(--surface);border-radius:99px;cursor:pointer}.chip:has(:checked){border-color:var(--live);background:var(--surface)}
 #enquiry .x{float:right}#enquiry svg{width:80%;fill:var(--live);stroke:var(--surface);stroke-width:2}
 #enquiry .done{stroke:var(--live);stroke-dasharray:1;transition:stroke-dashoffset .6s}#enquiry circle{stroke:none}
-#enquiry .nav{display:flex;justify-content:space-between;gap:1rem}#enquiry .nav .btn{margin-left:auto}#enquiry .copy{margin-top:.5rem}
+#enquiry .nav{display:flex;justify-content:space-between;gap:1rem}#enquiry .nav .btn{margin-left:auto}#enquiry .wa-row{margin:.5rem 0 0}
 #enquiry [hidden]{display:none}#enquiry .trap{position:absolute;left:-9999px}#enquiry input[type=checkbox]{display:inline;width:auto}
 </style>

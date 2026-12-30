@@ -4,7 +4,7 @@ Path: README.md
 "I design the brand, build the software and understand the operation behind it."
 
 A minimal portfolio for private clients and corporate employers.
-Live: https://petro.malamule.workers.dev
+Live: https://portfolio.petromalamule.workers.dev
 
 ## Read in this order
 1. `docs/rules/RULES.md`: how to work on this project

@@ -22,14 +22,15 @@ Hanken Grotesk, weights 400 and 600, self-hosted. Body 17 px minimum. Root size 
 One full-page line field reshapes on scroll: logo in depth, corridor, three-node workflow, rising steps, converging rings. Drawn on a 2D canvas; fewer, fainter lines on phones; still frames with reduced motion.
 
 ## Layout
-Order: header (logo 6.5 rem, section links), headline, three featured projects, all work by category, services with reception drawing, agent demo, about, experience, contact, footer.
+Order: header (logo 6.5 rem, section links), headline with two paths, five case studies, more work by category, seven services with reception drawing, automation, about with experience, contact, footer.
 
 ```
 800 px and wider                  Narrower
 logo  name   links   theme        logo name     theme
 headline        | lines           links
 actions         |                 headline, actions
-image | text, alternating         image, then text
+number | title | ask              number, title, ask
+images in equal height rows       images, two per row where they fit
 ```
 Content is at most 76 rem wide. No labels above headings, gradients or stock "AI" imagery.
 

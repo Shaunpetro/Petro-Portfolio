@@ -2,85 +2,107 @@
 Path: docs/HANDOVER.md
 
 ## 1. Stage Metadata
-Stage 02: responsive layout, portfolio sections and project rules. Branch `stage/02-layout-portfolio`. Date 2026-12-28.
+Stage 06: work theatre, delivered together with stages 03 to 05. Branch `stage/06-theatre-wheel`. Date 2026-12-30.
 
 ## 2. Prior Handover Reference
-Stage 1 handover dated 2026-12-26 (prototype, not yet deployed or checked in a browser).
+Stage 05 handover dated 2026-12-30 (delivered as a package, merge not confirmed). This package includes it, so it applies over 50b25c3 or any of stages 03 to 05.
 
 ## 3. Where Project Started
-Commit 8d941c3, deployed to https://petro-portfolio.petromalamule.workers.dev.
+Commit 50b25c3. Owner reports the live site at https://portfolio.petromalamule.workers.dev has an About section. The developer could only fetch an older stored copy.
 
 ## 4. Where Project Is Now
-Changes are built and checked locally. Not committed, not deployed.
+Built and checked locally. Not committed, not deployed.
 
 ## 5. What Was Done
-- Fixed the squeezed hero: its text was capped at 58% of a column sized to its own content (332 px of 1216 on a 1366 screen).
-- Logo 2.6 rem to 6.5 rem. Header links added. Larger root size on large screens. Shorter sections.
-- Added featured projects, About with skills, experience timeline, footer with privacy note, 404 page, link preview, description, robots file.
-- Reception drawing moved to services and widened so "Interior" is no longer cut off.
-- Enquiry form now works without the Apps Script: it opens email or WhatsApp.
-- Contact email read from `PUBLIC_CONTACT_EMAIL`.
-- Replaced the text-only workflow demo with a five-step geometric sequence ending in a WhatsApp action.
-- Security headers, email field filtered before it reaches the sheet, bad requests rejected.
-- Web address set to petro.malamule.workers.dev (project renamed to petro; subdomain not yet changed in Cloudflare).
-- Rules, backlog, `.gitattributes`, `allowScripts`; `docs/` is no longer ignored (`docs/CONTENT.md` still is).
-- Assets: S02-A01 link preview card, `public/petro-wordmark.png` to `public/og.png`, `python3 scripts/og.py`. S01-A01 reception drawing regenerated.
+- The work arc is now a theatre: the page dims, a dark full screen holds, cards fan out from a stack and scrolling turns them. Cards sit closer and overlap, side cards fall into shadow.
+- Scroll, horizontal drag, arrows and keys all move the same position. Skip past button and piece counter.
+- Reduced motion: no pinning or dimming, the arc turns by buttons, drag and keys.
+- Stages 03 to 05 (case studies, services, contact form and emails) are included.
 
 ## 6. Known Bugs
-- iSentinel screenshot shows a failed weather load and a raw span tag (backlog B07).
-- Line art passes behind some text on phones and screens near 1024 px (faint).
+- Several photos are WhatsApp copies and look soft when enlarged (B21).
+- iSentinel shows a crop until a new screenshot exists (B07).
 - 5 npm audit warnings (B12).
 
 ## 7. Current Workings
-Test gate (rule 17): build pass; no sideways scroll at 360, 390, 768, 1024, 1366, 1920, 2560; light and dark pass (dark checked at 390 and 1024); reduced motion and keyboard pass (first ten tab stops, open and close the enquiry); no console errors; enquiry reaches last step; no secrets or contents file added; handover complete; rollback tested.
-Contrast (rule 21), no colours changed: light text 17.4, muted 7.1, accent 11.1, muted on surface 5.8; dark text 16.3, muted 8.6, accent 7.3.
-Automation sequence: all five steps at 1366 and 360, pause, replay, reduced motion. Security headers and 404 checked with wrangler dev. Script fix checked with stand-in Google services.
-Not tested: real phones or tablets, Safari, Firefox, the live site, the email path with a real address, the Apps Script.
+Test gate (rule 17): build pass; no sideways scroll at 360, 390, 768, 1024, 1366, 1920, 2560; light and dark; keyboard; no console errors; enquiry reaches last step; rollback tested on a fresh clone.
+Theatre: scroll, arrows, drag, filters, viewer and skip checked at 360x640, 390x844, 844x390, 1366x768, 1920x1080 and with reduced motion.
+Form and Apps Script: stage 05 stand-in tests, code unchanged since.
+Not run: real phones (touch scrolling and drag), Safari, Firefox, the live site, real email delivery, the PowerShell commands on Windows.
 
 ## 8. Next Steps
-Petro: change the Cloudflare subdomain, backlog B01, B03 and B15, then follow the update commands in the dev guide and check on a real phone. No new assets are planned until project images arrive.
+Petro: publish (dev guide part 5). If the form is not switched on yet, follow part 7.
+Next: year by year archive, then effects and code panel.
 
 ## 9. Decision Log
-- Petro's request of 2026-12-28 is the sign-off for this layout. Rules v1.0 still needs sign-off.
-- Email kept out of new code and documents; set per PC in `.env`.
-- "Request a demo" became "Ask about this project". The stack line became the skills list. "Request my CV" added.
-- Employer and client names marked unconfirmed in the contents file are not on the site.
-- Removed: the Run the workflow button and its three text steps, replaced by the sequence.
-- Petro chose the free address petro.malamule.workers.dev.
+- D22: scroll driven theatre modelled on the reference markup (owner request).
+- Earlier decisions are in docs/DECISIONS.md.
 
 ## 10. Dependency Inventory
 No new dependency. astro 7.5.1, @fontsource/hanken-grotesk 5.2.8, wrangler 4.173.1.
 
 ## 11. Rollback Contract
-Before commit: `git restore .` then delete the new files listed in section 12. `git clean -n` previews them; read the list before using `git clean -fd`.
+Before commit: `git restore --staged --worktree .` then delete the new files in section 12 (`git clean -n` previews them).
 After merge: `git revert <squash commit>` and `npm run deploy`, or roll back in Cloudflare Deployments.
 
 ## 12. Fail-Safe Alignment
 | File | SIG-1 first line | SIG-2 lines | SIG-3 commit | SIG-4 last line |
 |---|---|---|---|---|
-| `.gitattributes` | `# .gitattributes: keep LF line endings o` | 4 | uncommitted | `*.webp binary` |
-| `.gitignore` | `# .gitignore: build output, local settin` | 10 | uncommitted | `docs/private/` |
-| `AGENTS.md` | `# Instructions for anyone, or any AI too` | 6 | uncommitted | `3. Before closing a stage, pass the rule` |
-| `README.md` | `# Petro P. Malamule: portfolio` | 14 | uncommitted | `5. 'docs/backlog/BACKLOG.md': what is mi` |
-| `apps-script/Code.gs` | `// apps-script/Code.gs: enquiry workflow` | 55 | uncommitted | `}` |
-| `docs/DESIGN.md` | `# Design` | 40 | uncommitted | `- Keyboard focus visible; every image ha` |
-| `docs/DEV-GUIDE.md` | `# Developer guide: from a blank PC to co` | 281 | uncommitted | `\| 2026-12-28 \| Guide rewritten to cover ` |
-| `docs/backlog/BACKLOG.md` | `# Backlog` | 23 | uncommitted | `\| B18 \| Cover private data in screenshot` |
-| `docs/rules/RULES.md` | `# Petro Portfolio: 43 Rules (v1.0)` | 83 | uncommitted | `- **v1.0** (2026-12-28): adapted from UM` |
-| `package.json` | `{"name":"petro-portfolio","private":true` | 6 | uncommitted | `"allowScripts":{"esbuild@0.28.2":true,"w` |
-| `public/_headers` | `# public/_headers: security headers appl` | 8 | uncommitted | `  Strict-Transport-Security: max-age=315` |
-| `public/og.png` | binary | - | uncommitted | binary |
-| `public/robots.txt` | `# public/robots.txt: allow indexing` | 3 | uncommitted | `Allow: /` |
-| `scripts/draw.py` | `# scripts/draw.py: isometric reception, ` | 101 | uncommitted | `open('src/assets/reception.svg','w').wri` |
-| `scripts/og.py` | `# scripts/og.py: builds public/og.png (l` | 7 | uncommitted | `card.convert('RGB').save('public/og.png'` |
-| `src/assets/reception.svg` | `<svg xmlns="http://www.w3.org/2000/svg" ` | 1 | uncommitted | `<svg xmlns="http://www.w3.org/2000/svg" ` |
-| `src/components/Enquiry.astro` | `---` | 84 | uncommitted | `</style>` |
-| `src/components/Gallery.astro` | `---` | 51 | uncommitted | `</style>` |
-| `src/components/Workflow.astro` | `---` | 122 | uncommitted | `</style>` |
-| `src/config.js` | `// src/config.js: public settings. No se` | 11 | uncommitted | `};` |
-| `src/data/profile.js` | `// src/data/profile.js: page copy. Facts` | 30 | uncommitted | `];` |
-| `src/pages/404.astro` | `---` | 8 | uncommitted | `<body><main class="scene mid"><h1>That p` |
-| `src/pages/index.astro` | `---` | 165 | uncommitted | `</body></html>` |
-| `src/styles/buttons.css` | `/* src/styles/buttons.css: one look for ` | 16 | uncommitted | `@media (prefers-reduced-motion:reduce){b` |
-| `src/styles/site.css` | `/* src/styles/site.css: theme tokens, la` | 62 | uncommitted | `@media (max-width:40em){.shots{flex-dire` |
-| `wrangler.jsonc` | `// wrangler.jsonc: Cloudflare static hos` | 2 | uncommitted | `{"name":"petro","compatibility_date":"20` |
+| `README.md` | `# Petro P. Malamule: portfolio` | 11 | uncommitted | `5. 'docs/backlog/BACKLOG.md': what is mi` |
+| `apps-script/Code.gs` | `// apps-script/Code.gs: enquiry workflow` | 93 | uncommitted | `}` |
+| `assets/README.md` | `# Assets` | 11 | uncommitted | `S04-A01 onward: every file in public/wor` |
+| `docs/DECISIONS.md` | `# Decisions` | 25 | uncommitted | `\| D22 \| Work arc is a pinned dark theatr` |
+| `docs/DESIGN.md` | `# Design` | 33 | uncommitted | `- Keyboard focus visible; every image ha` |
+| `docs/DEV-GUIDE.md` | `# Developer guide: from a blank PC to co` | 222 | uncommitted | `\| 2026-12-28 \| Guide rewritten to cover ` |
+| `docs/backlog/BACKLOG.md` | `# Backlog` | 25 | uncommitted | `\| B21 \| Original artwork files to replac` |
+| `docs/rules/RULES.md` | `# Petro Portfolio: 43 Rules (v1.0)` | 69 | uncommitted | `- **v1.0** (2026-12-28): adapted from UM` |
+| `public/work/afritech-shirt.webp` | binary | - | uncommitted | binary |
+| `public/work/afritech-slip.webp` | binary | - | uncommitted | binary |
+| `public/work/afritech-vehicle.webp` | binary | - | uncommitted | binary |
+| `public/work/agang-bin.webp` | binary | - | uncommitted | binary |
+| `public/work/ayana-cover.webp` | binary | - | uncommitted | binary |
+| `public/work/ayana-talk.webp` | binary | - | uncommitted | binary |
+| `public/work/ayana-wcw.webp` | binary | - | uncommitted | binary |
+| `public/work/barber-lightbox.webp` | binary | - | uncommitted | binary |
+| `public/work/blackbeat-shirts.webp` | binary | - | uncommitted | binary |
+| `public/work/elixir-signage.webp` | binary | - | uncommitted | binary |
+| `public/work/isentinel-alerts.webp` | binary | - | uncommitted | binary |
+| `public/work/jepa-profile.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-albert.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-bsd.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-centre-circle.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-cueinc.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-gazette.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-maru.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-mmorake.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-pandora.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-paris.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-ronald.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-sandes.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-soche.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-trinity.webp` | binary | - | uncommitted | binary |
+| `public/work/logo-wetalk.webp` | binary | - | uncommitted | binary |
+| `public/work/mavabaza-web.webp` | binary | - | uncommitted | binary |
+| `public/work/molefi-boards.webp` | binary | - | uncommitted | binary |
+| `public/work/molefi-corridor.webp` | binary | - | uncommitted | binary |
+| `public/work/molefi-lounge.webp` | binary | - | uncommitted | binary |
+| `public/work/molefi-nook.webp` | binary | - | uncommitted | binary |
+| `public/work/molefi-print.webp` | binary | - | uncommitted | binary |
+| `public/work/molefi-waiting.webp` | binary | - | uncommitted | binary |
+| `public/work/pandora-wine.webp` | binary | - | uncommitted | binary |
+| `public/work/philgood-shirt.webp` | binary | - | uncommitted | binary |
+| `public/work/rupungubge-pack.webp` | binary | - | uncommitted | binary |
+| `public/work/sandes-flyer.webp` | binary | - | uncommitted | binary |
+| `public/work/scissors-prices.webp` | binary | - | uncommitted | binary |
+| `public/work/scones-label.webp` | binary | - | uncommitted | binary |
+| `public/work/vsc-poster.webp` | binary | - | uncommitted | binary |
+| `public/work/wetalk-poster.webp` | binary | - | uncommitted | binary |
+| `src/components/CaseStudies.astro` | `---` | 47 | uncommitted | `</style>` |
+| `src/components/Enquiry.astro` | `---` | 78 | uncommitted | `</style>` |
+| `src/components/Wheel.astro` | `---` | 132 | uncommitted | `</style>` |
+| `src/config.js` | `// src/config.js: public settings. No se` | 12 | uncommitted | `};` |
+| `src/data/profile.js` | `// src/data/profile.js: page copy. Facts` | 50 | uncommitted | `];` |
+| `src/data/work.js` | `// src/data/work.js: every piece in the ` | 44 | uncommitted | `];` |
+| `src/pages/index.astro` | `---` | 154 | uncommitted | `</body></html>` |
+| `src/styles/site.css` | `/* src/styles/site.css: theme tokens, la` | 59 | uncommitted | `.lead{text-wrap:pretty}` |
+| `wrangler.jsonc` | `// wrangler.jsonc: Cloudflare static hos` | 2 | uncommitted | `{"name":"portfolio","compatibility_date"` |
