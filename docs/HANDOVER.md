@@ -2,10 +2,10 @@
 Path: docs/HANDOVER.md
 
 ## 1. Stage Metadata
-Stage 05: contact form and enquiry emails, delivered together with stages 03 and 04. Branch `stage/05-contact-form`. Date 2026-12-30.
+Stage 06: work theatre, delivered together with stages 03 to 05. Branch `stage/06-theatre-wheel`. Date 2026-12-30.
 
 ## 2. Prior Handover Reference
-Stage 04 handover dated 2026-12-30 (delivered as a package, merge not confirmed). This package includes it, so it applies over 50b25c3 or a merged stage 03 or 04.
+Stage 05 handover dated 2026-12-30 (delivered as a package, merge not confirmed). This package includes it, so it applies over 50b25c3 or any of stages 03 to 05.
 
 ## 3. Where Project Started
 Commit 50b25c3. Owner reports the live site at https://portfolio.petromalamule.workers.dev has an About section. The developer could only fetch an older stored copy.
@@ -14,11 +14,10 @@ Commit 50b25c3. Owner reports the live site at https://portfolio.petromalamule.w
 Built and checked locally. Not committed, not deployed.
 
 ## 5. What Was Done
-- Form submits on the page. Removed "Copy message instead" and the email app path; WhatsApp is the fallback.
-- Apps Script: a reply to the prospect for each of the eight services, a formatted lead email to Petro with reply buttons, timeline checked against a list, mail failure no longer reports a saved lead as lost.
-- Form address moved to PUBLIC_FORM_URL in .env, so later packages do not overwrite it.
-- "Ask about this piece" preselects the service. Enquiry dialog no longer 10px wider than a phone screen.
-- Stages 03 and 04 (case studies, seven services, work wheel) are included unchanged otherwise.
+- The work arc is now a theatre: the page dims, a dark full screen holds, cards fan out from a stack and scrolling turns them. Cards sit closer and overlap, side cards fall into shadow.
+- Scroll, horizontal drag, arrows and keys all move the same position. Skip past button and piece counter.
+- Reduced motion: no pinning or dimming, the arc turns by buttons, drag and keys.
+- Stages 03 to 05 (case studies, services, contact form and emails) are included.
 
 ## 6. Known Bugs
 - Several photos are WhatsApp copies and look soft when enlarged (B21).
@@ -26,18 +25,18 @@ Built and checked locally. Not committed, not deployed.
 - 5 npm audit warnings (B12).
 
 ## 7. Current Workings
-Test gate (rule 17): build pass; no sideways scroll at 360, 390, 768, 1024, 1366, 1920, 2560; light and dark, reduced motion and keyboard suite rerun and passing; no console errors; enquiry reaches last step; rollback tested on a fresh clone.
-Form (stand-in server at 390): sent, saved without confirmation, rate limited and unreachable all show the right message.
-Apps Script (stand-in Google services): two emails per service, visitor text escaped for Petro and never echoed to the prospect, formula characters neutralised, bad input refused, follow-up sends.
-Not run: the real Apps Script and real email delivery, real phones, Safari, Firefox, the live site, the PowerShell commands on Windows.
+Test gate (rule 17): build pass; no sideways scroll at 360, 390, 768, 1024, 1366, 1920, 2560; light and dark; keyboard; no console errors; enquiry reaches last step; rollback tested on a fresh clone.
+Theatre: scroll, arrows, drag, filters, viewer and skip checked at 360x640, 390x844, 844x390, 1366x768, 1920x1080 and with reduced motion.
+Form and Apps Script: stage 05 stand-in tests, code unchanged since.
+Not run: real phones (touch scrolling and drag), Safari, Firefox, the live site, real email delivery, the PowerShell commands on Windows.
 
 ## 8. Next Steps
-Petro: publish (dev guide part 5), then switch on the form (part 7). Until part 7 is done the form sends by WhatsApp.
+Petro: publish (dev guide part 5). If the form is not switched on yet, follow part 7.
 Next: year by year archive, then effects and code panel.
 
 ## 9. Decision Log
-- D21: form submits to Apps Script with a reply per service; copy and email app steps removed (owner request).
-- Earlier stage 03 and 04 decisions are in docs/DECISIONS.md.
+- D22: scroll driven theatre modelled on the reference markup (owner request).
+- Earlier decisions are in docs/DECISIONS.md.
 
 ## 10. Dependency Inventory
 No new dependency. astro 7.5.1, @fontsource/hanken-grotesk 5.2.8, wrangler 4.173.1.
@@ -52,7 +51,7 @@ After merge: `git revert <squash commit>` and `npm run deploy`, or roll back in 
 | `README.md` | `# Petro P. Malamule: portfolio` | 11 | uncommitted | `5. 'docs/backlog/BACKLOG.md': what is mi` |
 | `apps-script/Code.gs` | `// apps-script/Code.gs: enquiry workflow` | 93 | uncommitted | `}` |
 | `assets/README.md` | `# Assets` | 11 | uncommitted | `S04-A01 onward: every file in public/wor` |
-| `docs/DECISIONS.md` | `# Decisions` | 24 | uncommitted | `\| D21 \| Form submits on the page to Apps` |
+| `docs/DECISIONS.md` | `# Decisions` | 25 | uncommitted | `\| D22 \| Work arc is a pinned dark theatr` |
 | `docs/DESIGN.md` | `# Design` | 33 | uncommitted | `- Keyboard focus visible; every image ha` |
 | `docs/DEV-GUIDE.md` | `# Developer guide: from a blank PC to co` | 222 | uncommitted | `\| 2026-12-28 \| Guide rewritten to cover ` |
 | `docs/backlog/BACKLOG.md` | `# Backlog` | 25 | uncommitted | `\| B21 \| Original artwork files to replac` |
@@ -100,10 +99,10 @@ After merge: `git revert <squash commit>` and `npm run deploy`, or roll back in 
 | `public/work/wetalk-poster.webp` | binary | - | uncommitted | binary |
 | `src/components/CaseStudies.astro` | `---` | 47 | uncommitted | `</style>` |
 | `src/components/Enquiry.astro` | `---` | 78 | uncommitted | `</style>` |
-| `src/components/Wheel.astro` | `---` | 91 | uncommitted | `</style>` |
+| `src/components/Wheel.astro` | `---` | 132 | uncommitted | `</style>` |
 | `src/config.js` | `// src/config.js: public settings. No se` | 12 | uncommitted | `};` |
 | `src/data/profile.js` | `// src/data/profile.js: page copy. Facts` | 50 | uncommitted | `];` |
 | `src/data/work.js` | `// src/data/work.js: every piece in the ` | 44 | uncommitted | `];` |
-| `src/pages/index.astro` | `---` | 155 | uncommitted | `</body></html>` |
+| `src/pages/index.astro` | `---` | 154 | uncommitted | `</body></html>` |
 | `src/styles/site.css` | `/* src/styles/site.css: theme tokens, la` | 59 | uncommitted | `.lead{text-wrap:pretty}` |
 | `wrangler.jsonc` | `// wrangler.jsonc: Cloudflare static hos` | 2 | uncommitted | `{"name":"portfolio","compatibility_date"` |
