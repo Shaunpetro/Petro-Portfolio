@@ -88,6 +88,7 @@ git remote set-url origin https://github.com/Shaunpetro/Petro-Portfolio.git
 
 ## 4. First run and first publish (once per PC)
 ```powershell
+# close npm run dev and your editor first, or this fails with EPERM
 # install exactly what the lockfile lists
 cd C:\Dev\portfolio
 npm ci
@@ -123,8 +124,8 @@ Change the two values at the top each time. Keep the same PowerShell window open
 cd C:\Dev\portfolio
 
 # name this update: branch and message
-$b = "stage/06-theatre-wheel"
-$m = "feat(site): stage 06 work theatre"
+$b = "stage/07-motion-polish"
+$m = "feat(site): stage 07 motion and polish"
 
 # start from the latest main
 git switch main
@@ -134,10 +135,7 @@ git pull
 git switch -c $b
 
 # ONLY if you were sent a zip: unpack it over the project (check the file name)
-Expand-Archive "$HOME\Downloads\portfolio-stage-06.zip" . -Force
-
-# this stage only: remove files that were replaced
-git rm --ignore-unmatch public/work/isentinel.webp docs/RULES.md src/components/Tabs.astro src/components/Gallery.astro
+Expand-Archive "$HOME\Downloads\portfolio-stage-07.zip" . -Force
 
 # ONLY if you are editing yourself: make the changes now, and save the files
 code .

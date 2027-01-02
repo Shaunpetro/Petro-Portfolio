@@ -24,3 +24,4 @@
 | D20 | Draggable arc wheel with category filters holds all work, replacing the category tabs and ring gallery | Owner asked to keep the circular effect, larger | Approved |
 | D21 | Form submits on the page to Apps Script, with a reply template per service. Copy message and email app steps removed; WhatsApp is the only fallback | Owner request | Approved |
 | D22 | Work arc is a pinned dark theatre driven by scrolling, modelled on the owner reference. Skip past button and a still version for reduced motion | Owner request | Approved |
+| D23 | Colour roles 60-30-10: neutrals 60, navy 30, maroon 10 as the one accent on controls. Blue only for moving light, focus rings and automation highlights | Owner asked for a balanced third colour | Proposed, owner to confirm |

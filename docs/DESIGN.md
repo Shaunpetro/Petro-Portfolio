@@ -39,3 +39,7 @@ Content is at most 76 rem wide. No labels above headings, gradients or stock "AI
 - Motion: lines move slowly. Reduced motion shows the finished still.
 - Skeletons only for content being fetched.
 - Keyboard focus visible; every image has a text alternative.
+
+## Colour roles and motion
+- 60 neutrals (background, surface), 30 navy (text, main buttons), 10 maroon (accent on controls). Blue is limited to moving light, focus rings and automation highlights.
+- Motion lives in src/styles/motion.css and src/scripts/motion.js, and is off when reduced motion is set.

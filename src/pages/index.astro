@@ -4,6 +4,7 @@ import '@fontsource/hanken-grotesk/400.css';
 import '@fontsource/hanken-grotesk/600.css';
 import '../styles/buttons.css';
 import '../styles/site.css';
+import '../styles/motion.css';
 import room from '../assets/reception.svg?raw';
 import CaseStudies from '../components/CaseStudies.astro';
 import Wheel from '../components/Wheel.astro';
@@ -70,7 +71,11 @@ const mail = CONTACT.email ? `mailto:${CONTACT.email}` : '';
   : 'The enquiry form puts your message into WhatsApp for you to send. This site does not store what you type.'} For deletion or questions, {CONTACT.email ? `write to ${CONTACT.email}` : 'send a WhatsApp'}.</p></details>
 <p>&copy; {new Date().getFullYear()} Petro P. Malamule</p>
 </footer>
+<button type="button" class="icon to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <Enquiry/>
+<script>
+import '../scripts/motion.js';
+</script>
 <script>
 const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)], root = document.documentElement;
 const device = matchMedia('(prefers-color-scheme: dark)'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -112,10 +117,8 @@ function size() {
   cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); scroll();
 }
 function scroll() {
-  const mid = scrollY + H / 2;
-  const c = scenes.map((e) => e.offsetTop + e.offsetHeight / 2);
-  let i = 0; while (i < c.length - 2 && mid > c[i + 1]) i++;
-  S = i + clamp((mid - c[i]) / (c[i + 1] - c[i]));
+  // one shape change as each section arrives, however tall the sections are
+  S = scenes.slice(1).reduce((sum, e) => sum + clamp((H * .95 - e.getBoundingClientRect().top) / (H * .8)), 0);
   $('#bar').style.scale = `${clamp(scrollY / (root.scrollHeight - H))} 1`;
   all('.room').forEach((f) => f.style.setProperty('--p', still ? 1 : clamp((H - f.getBoundingClientRect().top) / (H * .6))));
   if (still) draw(0);
@@ -144,7 +147,8 @@ function draw(ms) {
     }
   }
 }
-const loop = (ms) => { draw(ms); requestAnimationFrame(loop); };
+const house = $('.house');
+const loop = (ms) => { if (house.style.opacity !== '1') draw(ms); requestAnimationFrame(loop); };   // no drawing while the theatre hides it
 colours(); addEventListener('scroll', scroll, { passive: true }); addEventListener('resize', size); size();
 if (!still) requestAnimationFrame(loop);
 addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !still) { mx = e.clientX / W - .5; my = e.clientY / H - .5; } });
@@ -158,5 +162,8 @@ $('#theme').onclick = () => {
   if (same) delete root.dataset.theme; else root.dataset.theme = next;
   try { same ? localStorage.removeItem('theme') : localStorage.setItem('theme', next); } catch {}
 };
+// cross-fade the theme change where the browser can
+const flip = $('#theme').onclick;
+$('#theme').onclick = () => (document.startViewTransition && !still ? document.startViewTransition(flip) : flip());
 </script>
 </body></html>

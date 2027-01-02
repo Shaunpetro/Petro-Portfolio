@@ -22,7 +22,7 @@ const all = [...stage.querySelectorAll<HTMLElement>('figure')], tabs = [...box.q
 const ask = box.querySelector<HTMLElement>('[data-enquire]')!, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pin = box.querySelector<HTMLElement>('.wheel-pin')!, house = box.querySelector<HTMLElement>('.house')!;
 const TURN = 13;   // degrees between neighbours: smaller sits closer
-let spread = 1;
+let spread = 1, aim = 0, easing = 0, then = 0;
 let cards = all, pos = 0, down: { x: number; pos: number; moved: boolean } | null = null;
 // preselects the matching enquiry option
 const services: Record<string, string> = { Logos: 'Logo and brand', Print: 'Printing', 'Signage and apparel': 'Signage and apparel', 'Web and apps': 'Website or app', Interiors: 'Interiors' };
@@ -51,10 +51,19 @@ const fit = () => { if (still) return; const { h, fan, step } = size(); box.styl
 const turn = () => {
   if (still) return;
   const { h, fan, step } = size(), r = box.getBoundingClientRect();
-  pos = Math.min(cards.length - 1, Math.max(0, (-r.top - fan) / step));
+  aim = Math.min(cards.length - 1, Math.max(0, (-r.top - fan) / step));
   spread = clamp((h * .7 - r.top) / (h * .7));   // fully open on arrival, so the Work link lands on a set stage
   house.style.opacity = String(Math.min(clamp((h * .75 - r.top) / (h * .75)), clamp((r.bottom - h * .4) / (h * .6))));
+  if (!easing) { then = performance.now(); easing = requestAnimationFrame(glide); }
+};
+// the arc eases towards where the scroll says it should be, the short way round
+const glide = (now: number) => {
+  const n = cards.length;
+  pos += n * Math.round((aim - pos) / n);
+  pos += (aim - pos) * (1 - Math.exp(-Math.max(0, now - then) / 110)); then = now;   // same speed on any screen refresh rate
+  if (Math.abs(aim - pos) < .002) pos = aim;
   show();
+  easing = pos === aim ? 0 : requestAnimationFrame(glide);
 };
 const seek = (to: number) => {
   const { fan, step } = size();
@@ -63,7 +72,7 @@ const seek = (to: number) => {
 };
 const go = (by: number) => {
   if (still) { pos = Math.round(pos) + by; show(); return; }
-  const n = cards.length; seek((((Math.round(pos) + by) % n) + n) % n);
+  const n = cards.length; seek((((Math.round(aim) + by) % n) + n) % n);
 };
 const open = () => {
   const img = cards[at()].querySelector('img')!, v = document.querySelector<HTMLDialogElement>('#viewer')!;
@@ -72,7 +81,7 @@ const open = () => {
 tabs.forEach((t) => (t.onclick = () => {
   tabs.forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
   cards = all.filter((c) => t.dataset.group === 'All' || c.dataset.group === t.dataset.group);
-  all.forEach((c) => (c.hidden = !cards.includes(c))); pos = 0; fit(); if (still) show(); else seek(0);
+  all.forEach((c) => (c.hidden = !cards.includes(c))); pos = aim = 0; fit(); if (still) show(); else seek(0);
 }));
 box.querySelector<HTMLElement>('.wheel-prev')!.onclick = () => go(-1);
 box.querySelector<HTMLElement>('.wheel-next')!.onclick = () => go(1);
@@ -81,7 +90,7 @@ stage.onkeydown = (e) => {
   if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'Enter') open(); else return;
   e.preventDefault();
 };
-stage.onpointerdown = (e) => { down = { x: e.clientX, pos: Math.round(pos), moved: false }; };
+stage.onpointerdown = (e) => { down = { x: e.clientX, pos: Math.round(still ? pos : aim), moved: false }; };
 stage.onpointermove = (e) => {
   if (!down) return;
   const dx = e.clientX - down.x;
@@ -98,7 +107,8 @@ stage.onpointerup = (e) => {
   const n = cards.length; let step = (cards.indexOf(card) - at() + n) % n; if (step > n / 2) step -= n;
   step ? go(step) : open();
 };
-stage.onpointercancel = () => { down = null; stage.classList.remove('dragging'); go(0); };
+// a vertical swipe cancels the pointer: leave the page scroll alone unless a sideways drag had started
+stage.onpointercancel = () => { const dragged = down?.moved; down = null; stage.classList.remove('dragging'); if (dragged) go(0); };
 box.querySelector<HTMLElement>('.wheel-skip')!.onclick = () => window.scrollTo({ top: scrollY + box.getBoundingClientRect().bottom, behavior: 'instant' });
 let queued = false;
 addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; turn(); }); } }, { passive: true });
@@ -119,8 +129,9 @@ if (still) show(); else { fit(); turn(); }
 .wheel-pin>.wheel-stage{flex:none;width:100%;height:calc(var(--w) * 1.95);mask-image:linear-gradient(#000 78%,transparent);overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
 .wheel-stage:focus-visible{outline:3px solid var(--live);outline-offset:-3px}
 .wheel-stage.dragging{cursor:grabbing}
-.wheel-card{position:absolute;top:calc(var(--w) * .2);left:calc(50% - var(--w) / 2);width:var(--w);aspect-ratio:4/5;margin:0;background:#fff;border:1px solid var(--surface);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgb(0 0 0/.55);transform-origin:50% calc(var(--w) * 3.825);transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .35s,filter .35s}
-.wheel-card[hidden]{display:none}.dragging .wheel-card{transition:none}
+.wheel-card{position:absolute;top:calc(var(--w) * .2);left:calc(50% - var(--w) / 2);width:var(--w);aspect-ratio:4/5;margin:0;background:#fff;border:1px solid var(--surface);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgb(0 0 0/.55);transform-origin:50% calc(var(--w) * 3.825);}
+.wheel-card[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.wheel:not([style*=height]) .wheel-card{transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .5s}}
 .wheel-card img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}.wheel-card.fill img{object-fit:cover}
 .wheel-bar{display:flex;align-items:center;justify-content:center;gap:1rem;margin:.5rem 0}.wheel-bar p{width:min(20rem,60vw);margin:0;text-align:center;min-height:3.4em}.wheel-bar span{display:block;color:var(--muted);font-size:.95rem}
 .wheel-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:.5rem 0 0}.wheel-actions>*{margin:0}
@@ -128,5 +139,5 @@ if (still) show(); else { fit(); turn(); }
 .wheel-foot button{margin:0;min-height:2.5rem;padding:.3rem .9rem;font-size:.9rem}
 @media (max-width:40em){.wheel-groups{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%;box-sizing:border-box;padding:4px 1rem}.wheel-groups button{flex:none}.wheel{--w:min(47vw,33svh)}.wheel-bar{gap:.5rem}}
 @media (max-height:40em){.wheel{--w:min(22vw,28svh)}.wheel{--w:min(22vw,27svh)}.wheel-pin h2,.wheel-hint,.wheel-bar span{display:none}.wheel-bar p{min-height:0}.wheel-bar,.wheel-actions,.wheel-foot{margin:.15rem 0}.wheel-pin button{min-height:2.4rem}}
-@media (prefers-reduced-motion:reduce){.wheel-card{transition:none}.house,.wheel-hint,.wheel-skip{display:none}.wheel-pin{position:static;height:auto;padding:3rem 0}}
+@media (prefers-reduced-motion:reduce){.house,.wheel-hint,.wheel-skip{display:none}.wheel-pin{position:static;height:auto;padding:3rem 0}}
 </style>

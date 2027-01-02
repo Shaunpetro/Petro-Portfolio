@@ -52,7 +52,7 @@ f.onsubmit = async (e) => {
   send.disabled = true; send.classList.add('loading'); note.textContent = 'Sending...'; $('.wa-row').hidden = true;
   try {
     const data = Object.fromEntries(new FormData(f));
-    const r = await fetch(FORM_URL, { method: 'POST', body: JSON.stringify({ ...data, project }) });
+    const r = await fetch(FORM_URL, { method: 'POST', body: JSON.stringify({ ...data, project }), signal: AbortSignal.timeout(30000) });
     const result = await r.json();
     if (!result.ok) throw result.reason;
     f.reset(); sets.forEach((x) => (x.hidden = true)); $('.nav').hidden = true;
@@ -70,9 +70,9 @@ f.onsubmit = async (e) => {
 #enquiry::backdrop{background:rgb(12 19 34/.6);backdrop-filter:blur(8px)}
 #enquiry h2{font-size:1.6rem;margin:.5rem 0 0}#enquiry fieldset{border:0;padding:0;margin:0 0 1rem}
 #enquiry label{display:block;margin-bottom:.75rem}#enquiry input:not([type=radio],[type=checkbox]),#enquiry textarea,#enquiry select{display:block;box-sizing:border-box;width:100%;font:inherit;padding:.6rem;background:var(--surface);color:var(--text);border:0;border-radius:8px}
-#enquiry .chip{display:inline-block;margin:0 .4rem .5rem 0;padding:.45rem .8rem;border:1px solid var(--surface);border-radius:99px;cursor:pointer}.chip:has(:checked){border-color:var(--live);background:var(--surface)}
-#enquiry .x{float:right}#enquiry svg{width:80%;fill:var(--live);stroke:var(--surface);stroke-width:2}
-#enquiry .done{stroke:var(--live);stroke-dasharray:1;transition:stroke-dashoffset .6s}#enquiry circle{stroke:none}
+#enquiry .chip{display:inline-block;margin:0 .4rem .5rem 0;padding:.45rem .8rem;border:1px solid var(--surface);border-radius:99px;cursor:pointer}.chip:has(:checked){border-color:var(--accent);background:var(--surface)}
+#enquiry .x{float:right}#enquiry svg{width:80%;fill:var(--accent);stroke:var(--surface);stroke-width:2}
+#enquiry .done{stroke:var(--accent);stroke-dasharray:1;transition:stroke-dashoffset .6s}#enquiry circle{stroke:none}
 #enquiry .nav{display:flex;justify-content:space-between;gap:1rem}#enquiry .nav .btn{margin-left:auto}#enquiry .wa-row{margin:.5rem 0 0}
 #enquiry [hidden]{display:none}#enquiry .trap{position:absolute;left:-9999px}#enquiry input[type=checkbox]{display:inline;width:auto}
 </style>
